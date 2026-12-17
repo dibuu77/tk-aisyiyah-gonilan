@@ -2,11 +2,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 async function getLayanan(slug) {
   try {
+    if (!API_URL) return null;
+
     const response = await fetch(
       `${API_URL}/api/layanan/${encodeURIComponent(slug)}/`,
       { cache: "no-store" }
@@ -35,6 +38,8 @@ function getImageUrl(path) {
 }
 
 async function DetailLayananContent({ params }) {
+  await connection();
+
   const { slug } = await params;
   const layanan = await getLayanan(slug);
 
@@ -93,7 +98,7 @@ export default function DetailLayananPage({ params }) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
+        <div className="flex min-h-screen items-center justify-center bg-[#fffdf7] text-[#246b45]">
           Memuat detail layanan...
         </div>
       }

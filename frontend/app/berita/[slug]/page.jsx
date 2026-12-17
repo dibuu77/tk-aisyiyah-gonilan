@@ -2,11 +2,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 async function getBerita(slug) {
   try {
+    if (!API_URL) return null;
+
     const response = await fetch(
       `${API_URL}/api/berita/${encodeURIComponent(slug)}/`,
       { cache: "no-store" }
@@ -38,6 +41,8 @@ function getImageUrl(path) {
 }
 
 async function DetailBeritaContent({ params }) {
+  await connection();
+
   const { slug } = await params;
   const berita = await getBerita(slug);
 
@@ -109,7 +114,7 @@ export default function DetailBeritaPage({ params }) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
+        <div className="flex min-h-screen items-center justify-center bg-[#fffdf7] text-[#246b45]">
           Memuat detail berita...
         </div>
       }
@@ -121,10 +126,18 @@ export default function DetailBeritaPage({ params }) {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const berita = await getBerita(slug);
 
-  return {
-    title: berita?.judul || "Detail Berita",
-    description: berita?.ringkasan || "Berita TK Aisyiyah Gonilan.",
-  };
+  try {
+    const berita = await getBerita(slug);
+
+    return {
+      title: berita?.judul || "Detail Berita",
+      description: berita?.ringkasan || "Berita TK Aisyiyah Gonilan.",
+    };
+  } catch {
+    return {
+      title: "Detail Berita",
+      description: "Berita TK Aisyiyah Gonilan.",
+    };
+  }
 }

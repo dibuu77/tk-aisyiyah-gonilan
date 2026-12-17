@@ -1,5 +1,6 @@
 
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -47,6 +48,8 @@ function getImageUrl(path) {
 }
 
 async function PengurusContent() {
+  await connection();
+
   const pengurus = await getPengurus();
 
   return (
@@ -103,23 +106,23 @@ async function PengurusContent() {
               >
 
                 {/* FOTO PENGURUS */}
-<div className="flex justify-center pt-8 pb-4">
-  <div className="h-56 w-56 overflow-hidden rounded-full border border-gray-100 shadow-md">
-    {item.foto ? (
-      <img
-        src={getImageUrl(item.foto)}
-        alt={item.nama || "Foto pengurus"}
-        className="h-full w-full rounded-full object-cover"
-      />
-    ) : (
-      <div className="flex h-full w-full items-center justify-center rounded-full bg-gray-100">
-        <span className="text-7xl font-bold text-[#246b45]">
-          {item.nama?.charAt(0)?.toUpperCase() || "?"}
-        </span>
-      </div>
-    )}
-  </div>
-</div>
+                <div className="flex justify-center pt-8 pb-4">
+                  <div className="h-56 w-56 overflow-hidden rounded-full border border-gray-100 shadow-md">
+                    {item.foto ? (
+                      <img
+                        src={getImageUrl(item.foto)}
+                        alt={item.nama || "Foto pengurus"}
+                        className="h-full w-full rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center rounded-full bg-gray-100">
+                        <span className="text-7xl font-bold text-[#246b45]">
+                          {item.nama?.charAt(0)?.toUpperCase() || "?"}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
 
                 {/* INFORMASI PENGURUS */}
                 <div className="px-6 py-7 text-center">
@@ -155,8 +158,8 @@ export default function PengurusPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center">
-          <p className="text-gray-500">
+        <main className="flex min-h-screen items-center justify-center bg-[#fffdf7]">
+          <p className="text-[#246b45]">
             Memuat data pengurus...
           </p>
         </main>
