@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -11,6 +12,8 @@ export const metadata = {
 
 async function getLayanan() {
   try {
+    if (!API_URL) return null;
+
     const response = await fetch(`${API_URL}/api/layanan/`, {
       cache: "no-store",
     });
@@ -19,7 +22,6 @@ async function getLayanan() {
 
     const result = await response.json();
 
-    // Menyesuaikan format response Django REST API
     if (result.status === "success") {
       return result.data;
     }
@@ -32,6 +34,8 @@ async function getLayanan() {
 }
 
 async function LayananContent() {
+  await connection();
+
   const layanan = await getLayanan();
 
   return (
@@ -105,7 +109,7 @@ export default function LayananPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
+        <div className="flex min-h-screen items-center justify-center bg-[#fffdf7] text-[#246b45]">
           Memuat layanan...
         </div>
       }

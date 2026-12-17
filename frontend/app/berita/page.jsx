@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const PAGE_SIZE = 6;
@@ -12,6 +13,8 @@ export const metadata = {
 
 async function getBerita(search, page) {
   try {
+    if (!API_URL) return null;
+
     const params = new URLSearchParams({
       page: String(page),
     });
@@ -27,7 +30,6 @@ async function getBerita(search, page) {
 
     const result = await response.json();
 
-    // Mendukung response Django dengan status success dan data
     return result.status === "success" ? result.data : result;
   } catch (error) {
     console.error("Gagal mengambil berita:", error);
@@ -83,13 +85,14 @@ function Pagination({ currentPage, totalPages, search }) {
 }
 
 async function BeritaContent({ searchParams }) {
+  await connection();
+
   const params = await searchParams;
   const search = params?.search || "";
   const currentPage = Math.max(1, Number(params?.page) || 1);
 
   const result = await getBerita(search, currentPage);
 
-  // Mendukung format response array maupun pagination Django REST Framework
   const berita = Array.isArray(result)
     ? result
     : Array.isArray(result?.results)
@@ -215,7 +218,7 @@ export default function BeritaPage({ searchParams }) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
+        <div className="flex min-h-screen items-center justify-center bg-[#fffdf7] text-[#246b45]">
           Memuat berita...
         </div>
       }
