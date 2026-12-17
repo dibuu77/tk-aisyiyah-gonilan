@@ -1,5 +1,5 @@
-
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -83,6 +83,8 @@ function AgendaCard({ item }) {
 }
 
 async function AgendaContent() {
+  await connection();
+
   const agenda = await getAgenda();
 
   const sekarang = new Date();
@@ -194,7 +196,7 @@ export default function AgendaPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
+        <div className="flex min-h-screen items-center justify-center bg-[#fffdf7] text-[#246b45]">
           Memuat agenda...
         </div>
       }
