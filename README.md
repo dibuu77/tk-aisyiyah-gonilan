@@ -195,24 +195,8 @@ Buka <http://localhost:3000>. File `.env.local` tidak boleh dimasukkan ke Git.
 | `frontend/.env.example` | `NEXT_PUBLIC_API_URL` untuk browser dan `API_INTERNAL_URL` untuk Next.js di jaringan Docker |
 | `PORT` | Port Gunicorn; default `8000` |
 
-Jangan commit `.env`, `.env.local`, password, token, atau access key. Untuk
-produksi, isi `DEBUG=False`, secret yang kuat, host dan origin HTTPS yang tepat,
-PostgreSQL, serta object storage persisten melalui environment platform.
 
-## Checklist produksi dan pengumpulan
 
-Bagian Docker lokal sudah diuji. Bagian deployment, domain, DNS, video, dan
-slide di bawah ini **belum dikerjakan** dan perlu dilengkapi sebelum tenggat:
-
-| Item tugas | Status/nilai yang akan diisi |
-| --- | --- |
-| Uji Docker lokal (`db`, `api`, `web`, `seed_data`, `createsuperuser`, `/admin/`) | Sudah diuji lokal (`DEBUG=True`); uji ulang sekali dengan `DEBUG=False` sebelum demo |
-| Platform frontend/backend/database/media | Belum dipilih (rencana: Vercel, Render, Neon PostgreSQL, Supabase Storage / Cloudflare R2) |
-| Domain frontend dan registrar | Belum didaftarkan |
-| URL frontend, API, dan `/api/docs/` | Belum tersedia |
-| Akun demo staf untuk dosen | Dibuat dan dikirim terpisah; jangan commit |
-| Video demo 5–10 menit | Belum direkam |
-| Slide PDF dan presentasi kelas | Belum disiapkan |
 
 ### Informasi domain dan DNS (isi setelah deploy)
 
