@@ -1,6 +1,7 @@
 
 from django.db import models
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 from django.utils.text import slugify
 
 
@@ -24,8 +25,23 @@ def generate_unique_slug(instance, source):
 
 
 class Profil(models.Model):
+    JENIS_CHOICES = [
+        ("PRM", "PRM"),
+        ("AUM_PENDIDIKAN", "AUM Pendidikan"),
+        ("AUM_KESEHATAN", "AUM Kesehatan"),
+        ("AUM_SOSIAL", "AUM Sosial"),
+        ("AUM_EKONOMI", "AUM Ekonomi"),
+        ("AUM_LAINNYA", "AUM Lainnya"),
+    ]
+
     nama = models.CharField(max_length=200)
     nama_singkat = models.CharField(max_length=100)
+    jenis = models.CharField(
+        max_length=30,
+        choices=JENIS_CHOICES,
+        blank=True,
+    )
+    organisasi_induk = models.CharField(max_length=200, blank=True)
     tagline = models.CharField(max_length=255, blank=True)
 
     tentang = models.TextField(blank=True)
@@ -36,12 +52,23 @@ class Profil(models.Model):
     alamat = models.TextField(blank=True)
     telepon = models.CharField(max_length=30, blank=True)
     email = models.EmailField(blank=True)
+    jam_layanan = models.CharField(max_length=200, blank=True)
+    siswa_aktif = models.PositiveIntegerField(blank=True, null=True)
+    guru_aktif = models.PositiveIntegerField(blank=True, null=True)
+
+    statistik_1_label = models.CharField(max_length=100, blank=True)
+    statistik_1_nilai = models.CharField(max_length=100, blank=True)
+    statistik_2_label = models.CharField(max_length=100, blank=True)
+    statistik_2_nilai = models.CharField(max_length=100, blank=True)
+    statistik_3_label = models.CharField(max_length=100, blank=True)
+    statistik_3_nilai = models.CharField(max_length=100, blank=True)
 
     gambar_utama = models.ImageField(
         upload_to="profil/",
         blank=True,
         null=True
     )
+    kredit_gambar = models.CharField(max_length=250, blank=True)
 
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -68,6 +95,7 @@ class Pengurus(models.Model):
         blank=True,
         null=True
     )
+    kredit_gambar = models.CharField(max_length=250, blank=True)
 
     urutan = models.PositiveIntegerField(default=0)
 
@@ -91,6 +119,7 @@ class Layanan(models.Model):
         blank=True,
         null=True
     )
+    kredit_gambar = models.CharField(max_length=250, blank=True)
 
     urutan = models.PositiveIntegerField(default=0)
 
@@ -106,6 +135,14 @@ class Layanan(models.Model):
 
     def __str__(self):
         return self.nama
+
+
+class BeritaQuerySet(models.QuerySet):
+    def published(self):
+        return self.filter(
+            status="PUBLISHED",
+            tanggal_terbit__lte=timezone.now(),
+        )
 
 
 class Berita(models.Model):
@@ -124,6 +161,7 @@ class Berita(models.Model):
         blank=True,
         null=True
     )
+    kredit_gambar = models.CharField(max_length=250, blank=True)
 
     tanggal_terbit = models.DateTimeField()
 
@@ -135,6 +173,8 @@ class Berita(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = BeritaQuerySet.as_manager()
 
     class Meta:
         ordering = ["-tanggal_terbit"]

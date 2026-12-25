@@ -1,18 +1,18 @@
 
 import { Suspense } from "react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { getApiBaseUrl } from "../../lib/api";
 
 export const metadata = {
   title: "Agenda",
   description: "Agenda kegiatan TK Aisyiyah Gonilan.",
 };
 
-async function getAgenda() {
+async function getAgenda(waktu) {
+  const apiUrl = getApiBaseUrl();
   try {
-    if (!API_URL) return null;
+    if (!apiUrl) return null;
 
-    const response = await fetch(`${API_URL}/api/agenda/`, {
+    const response = await fetch(`${apiUrl}/api/agenda/?waktu=${waktu}`, {
       cache: "no-store",
     });
 
@@ -42,7 +42,7 @@ function formatTanggal(tanggal) {
 
 function AgendaCard({ item }) {
   return (
-    <article className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+    <article className="card-lift rounded-[26px] border border-gray-100 bg-white p-6 shadow-sm">
       <div className="flex items-start gap-5">
         <div className="flex min-w-16 flex-col items-center rounded-xl bg-green-50 p-3 text-center">
           <span className="text-2xl font-bold text-[#246b45]">
@@ -83,24 +83,15 @@ function AgendaCard({ item }) {
 }
 
 async function AgendaContent() {
-  const agenda = await getAgenda();
-
-  const sekarang = new Date();
-
-  const agendaMendatang =
-    agenda?.filter(
-      (item) => new Date(item.waktu_mulai) >= sekarang
-    ) || [];
-
-  const agendaSelesai =
-    agenda?.filter(
-      (item) => new Date(item.waktu_mulai) < sekarang
-    ) || [];
+  const [agendaMendatang, agendaSelesai] = await Promise.all([
+    getAgenda("akan-datang"),
+    getAgenda("selesai"),
+  ]);
 
   return (
     <main className="flex-1 bg-[#fffdf7]">
       {/* HERO */}
-      <section className="bg-[#246b45] px-6 py-20 text-center text-white md:py-28">
+      <section className="page-banner px-6 py-20 text-center text-white md:py-28">
         <p className="font-semibold tracking-widest text-green-200">
           KEGIATAN SEKOLAH
         </p>
@@ -116,8 +107,8 @@ async function AgendaContent() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-16 md:py-20">
-        {agenda === null ? (
-          <p className="py-16 text-center text-red-600">
+        {agendaMendatang === null || agendaSelesai === null ? (
+          <p role="status" className="py-16 text-center text-red-600">
             Agenda gagal dimuat. Silakan coba kembali.
           </p>
         ) : (
@@ -136,17 +127,11 @@ async function AgendaContent() {
 
               {agendaMendatang.length === 0 ? (
                 <p className="rounded-xl bg-white p-8 text-center text-gray-500">
-                  Belum ada agenda kegiatan mendatang.
+                  Belum ada agenda mendatang yang terverifikasi.
                 </p>
               ) : (
                 <div className="grid gap-5 md:grid-cols-2">
-                  {agendaMendatang
-                    .sort(
-                      (a, b) =>
-                        new Date(a.waktu_mulai) -
-                        new Date(b.waktu_mulai)
-                    )
-                    .map((item) => (
+                  {agendaMendatang.map((item) => (
                       <AgendaCard key={item.id} item={item} />
                     ))}
                 </div>
@@ -167,17 +152,11 @@ async function AgendaContent() {
 
               {agendaSelesai.length === 0 ? (
                 <p className="rounded-xl bg-white p-8 text-center text-gray-500">
-                  Belum ada agenda yang selesai.
+                  Belum ada agenda kegiatan selesai yang terdokumentasi.
                 </p>
               ) : (
                 <div className="grid gap-5 md:grid-cols-2">
-                  {agendaSelesai
-                    .sort(
-                      (a, b) =>
-                        new Date(b.waktu_mulai) -
-                        new Date(a.waktu_mulai)
-                    )
-                    .map((item) => (
+                  {agendaSelesai.map((item) => (
                       <AgendaCard key={item.id} item={item} />
                     ))}
                 </div>

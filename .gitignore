@@ -50,8 +50,16 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
-db.sqlite3
-media/
+*.sqlite3
+backend/media/
+backend/layanan/
+backend/profil/
+backend/staticfiles/
+frontend/node_modules/
+frontend/.next/
+frontend/public/images/*
+!frontend/public/images/logo-muhammadiyah.svg
+!frontend/public/images/logo-tk-aisyiyah-gonilan.jpg
 
 # Environment
 .env

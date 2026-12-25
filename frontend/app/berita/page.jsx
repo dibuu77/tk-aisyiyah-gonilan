@@ -1,8 +1,9 @@
 
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getApiBaseUrl, getPublicImageUrl } from "../../lib/api";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const PAGE_SIZE = 6;
 
 export const metadata = {
@@ -11,6 +12,9 @@ export const metadata = {
 };
 
 async function getBerita(search, page) {
+  const apiUrl = getApiBaseUrl();
+  if (!apiUrl) return null;
+
   try {
     const params = new URLSearchParams({
       page: String(page),
@@ -19,7 +23,7 @@ async function getBerita(search, page) {
     if (search) params.set("search", search);
 
     const response = await fetch(
-      `${API_URL}/api/berita/?${params.toString()}`,
+      `${apiUrl}/api/berita/?${params.toString()}`,
       { cache: "no-store" }
     );
 
@@ -36,20 +40,14 @@ async function getBerita(search, page) {
 }
 
 function getImageUrl(path) {
-  if (!path) return null;
-
-  if (path.startsWith("http://") || path.startsWith("https://")) {
-    return path;
-  }
-
-  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+  return getPublicImageUrl(path);
 }
 
 function Pagination({ currentPage, totalPages, search }) {
   function pageUrl(page) {
     const params = new URLSearchParams();
 
-    if (search) params.set("search", search);
+    if (search) params.set("q", search);
     params.set("page", String(page));
 
     return `/berita?${params.toString()}`;
@@ -84,7 +82,8 @@ function Pagination({ currentPage, totalPages, search }) {
 
 async function BeritaContent({ searchParams }) {
   const params = await searchParams;
-  const search = params?.search || "";
+  const query = params?.q ?? params?.search;
+  const search = Array.isArray(query) ? query[0] || "" : query || "";
   const currentPage = Math.max(1, Number(params?.page) || 1);
 
   const result = await getBerita(search, currentPage);
@@ -102,7 +101,7 @@ async function BeritaContent({ searchParams }) {
   return (
     <main className="flex-1 bg-[#fffdf7]">
       {/* HERO */}
-      <section className="bg-[#246b45] px-6 py-20 text-center text-white md:py-28">
+      <section className="page-banner px-6 py-20 text-center text-white md:py-28">
         <p className="font-semibold tracking-widest text-green-200">
           INFORMASI SEKOLAH
         </p>
@@ -126,7 +125,7 @@ async function BeritaContent({ searchParams }) {
         >
           <input
             type="search"
-            name="search"
+            name="q"
             defaultValue={search}
             placeholder="Cari berita..."
             className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-5 py-3 outline-none focus:border-[#246b45]"
@@ -156,30 +155,21 @@ async function BeritaContent({ searchParams }) {
               {berita.map((item) => (
                 <article
                   key={item.id || item.slug}
-                  className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                  className="card-lift group overflow-hidden rounded-[26px] border border-gray-100 bg-white shadow-sm"
                 >
-                  {item.gambar_sampul && (
-                    <img
-                      src={getImageUrl(item.gambar_sampul)}
-                      alt={item.judul}
-                      className="h-56 w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
+                  {item.gambar_sampul && item.kredit_gambar && (
+                    <div className="relative h-56 overflow-hidden">
+                      <Image
+                        src={getImageUrl(item.gambar_sampul)}
+                        alt={item.judul}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        unoptimized
+                        className="object-cover transition duration-500 group-hover:scale-105"
+                      />
+                    </div>
                   )}
-
                   <div className="p-6">
-                    <p className="text-sm text-gray-500">
-                      {item.tanggal_terbit
-                        ? new Date(item.tanggal_terbit).toLocaleDateString(
-                            "id-ID",
-                            {
-                              day: "numeric",
-                              month: "long",
-                              year: "numeric",
-                            }
-                          )
-                        : ""}
-                    </p>
-
                     <h2 className="mt-3 text-xl font-bold text-gray-800">
                       {item.judul}
                     </h2>

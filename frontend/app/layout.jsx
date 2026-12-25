@@ -22,7 +22,7 @@ export const metadata = {
     template: "%s | TK Aisyiyah Gonilan",
   },
   description:
-    "Website resmi TK Aisyiyah Gonilan. Mengenal profil, layanan pendidikan, berita, dan kegiatan sekolah.",
+    "Profil, program, berita, dan informasi TK Aisyiyah Gonilan.",
 };
 
 export default function RootLayout({ children }) {

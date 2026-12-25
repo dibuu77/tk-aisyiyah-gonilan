@@ -1,8 +1,8 @@
 
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { getApiBaseUrl, getPublicImageUrl } from "../../lib/api";
 
 export const metadata = {
   title: "Layanan Pendidikan",
@@ -10,8 +10,11 @@ export const metadata = {
 };
 
 async function getLayanan() {
+  const apiUrl = getApiBaseUrl();
+  if (!apiUrl) return null;
+
   try {
-    const response = await fetch(`${API_URL}/api/layanan/`, {
+    const response = await fetch(`${apiUrl}/api/layanan/`, {
       cache: "no-store",
     });
 
@@ -36,7 +39,7 @@ async function LayananContent() {
 
   return (
     <main className="flex-1 bg-[#fffdf7]">
-      <section className="bg-[#246b45] px-6 py-20 text-center text-white md:py-28">
+      <section className="page-banner px-6 py-20 text-center text-white md:py-28">
         <p className="font-semibold tracking-widest text-green-200">
           PROGRAM PENDIDIKAN
         </p>
@@ -62,20 +65,24 @@ async function LayananContent() {
             {layanan.map((item) => (
               <article
                 key={item.slug}
-                className="group overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-2 hover:shadow-xl"
+                className="card-lift group overflow-hidden rounded-[28px] border border-gray-100 bg-white shadow-sm"
               >
-                {item.gambar && (
-                  <img
-                    src={
-                      item.gambar.startsWith("http")
-                        ? item.gambar
-                        : `${API_URL}${item.gambar}`
-                    }
-                    alt={item.nama}
-                    className="h-56 w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
+                {item.gambar && item.kredit_gambar && (
+                  <div className="relative h-56 overflow-hidden bg-white">
+                    <Image
+                      src={getPublicImageUrl(item.gambar)}
+                      alt={item.nama}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      unoptimized
+                      className={
+                        ["penerimaan-peserta-didik-baru", "pembelajaran-interaktif"].includes(item.slug)
+                          ? "object-contain"
+                          : "object-cover transition duration-500 group-hover:scale-105"
+                      }
+                    />
+                  </div>
                 )}
-
                 <div className="p-7">
                   <h2 className="text-xl font-bold text-gray-800">
                     {item.nama}

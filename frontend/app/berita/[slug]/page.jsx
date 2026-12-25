@@ -1,14 +1,17 @@
 
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { getApiBaseUrl, getPublicImageUrl } from "../../../lib/api";
 
 async function getBerita(slug) {
+  const apiUrl = getApiBaseUrl();
+  if (!apiUrl) return null;
+
   try {
     const response = await fetch(
-      `${API_URL}/api/berita/${encodeURIComponent(slug)}/`,
+      `${apiUrl}/api/berita/${encodeURIComponent(slug)}/`,
       { cache: "no-store" }
     );
 
@@ -27,26 +30,41 @@ async function getBerita(slug) {
   }
 }
 
-function getImageUrl(path) {
-  if (!path) return null;
+async function getBeritaLainnya(slug) {
+  const apiUrl = getApiBaseUrl();
+  if (!apiUrl) return null;
 
-  if (path.startsWith("http://") || path.startsWith("https://")) {
-    return path;
+  try {
+    const response = await fetch(`${apiUrl}/api/berita/?page=1`, {
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error("Gagal mengambil berita terkait.");
+    const result = await response.json();
+    const items = Array.isArray(result?.results) ? result.results : [];
+    return items.filter((item) => item.slug !== slug).slice(0, 3);
+  } catch (error) {
+    console.error("Gagal mengambil berita terkait:", error);
+    return null;
   }
+}
 
-  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+function getImageUrl(path) {
+  return getPublicImageUrl(path);
 }
 
 async function DetailBeritaContent({ params }) {
   const { slug } = await params;
-  const berita = await getBerita(slug);
+  const [berita, beritaLainnya] = await Promise.all([
+    getBerita(slug),
+    getBeritaLainnya(slug),
+  ]);
 
   if (!berita) notFound();
 
   return (
     <main className="flex-1 bg-[#fffdf7]">
       {/* HEADER */}
-      <section className="bg-[#246b45] px-6 py-16 text-white">
+      <section className="page-banner px-6 py-16 text-white">
         <div className="mx-auto max-w-4xl">
           <Link
             href="/berita"
@@ -55,20 +73,7 @@ async function DetailBeritaContent({ params }) {
             ← Kembali ke Berita
           </Link>
 
-          <p className="mt-8 text-sm text-green-200">
-            {berita.tanggal_terbit
-              ? new Date(berita.tanggal_terbit).toLocaleDateString(
-                  "id-ID",
-                  {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  }
-                )
-              : ""}
-          </p>
-
-          <h1 className="mt-4 text-3xl font-extrabold leading-tight md:text-5xl">
+          <h1 className="mt-8 text-3xl font-extrabold leading-tight md:text-5xl">
             {berita.judul}
           </h1>
 
@@ -80,14 +85,18 @@ async function DetailBeritaContent({ params }) {
 
       {/* ARTICLE */}
       <article className="mx-auto max-w-4xl px-6 py-16">
-        {berita.gambar_sampul && (
-          <img
-            src={getImageUrl(berita.gambar_sampul)}
-            alt={berita.judul}
-            className="mb-10 max-h-[500px] w-full rounded-3xl object-cover shadow-lg"
-          />
+        {berita.gambar_sampul && berita.kredit_gambar && (
+          <div className="relative mb-10 h-[280px] overflow-hidden rounded-[28px] shadow-lg sm:h-[420px]">
+            <Image
+              src={getImageUrl(berita.gambar_sampul)}
+              alt={berita.judul}
+              fill
+              sizes="(max-width: 768px) 100vw, 768px"
+              unoptimized
+              className="object-cover"
+            />
+          </div>
         )}
-
         <div className="whitespace-pre-line text-base leading-8 text-gray-700 md:text-lg">
           {berita.isi}
         </div>
@@ -100,6 +109,31 @@ async function DetailBeritaContent({ params }) {
             ← Kembali ke Semua Berita
           </Link>
         </div>
+
+        <section className="mt-14 border-t border-gray-200 pt-8">
+          <h2 className="text-2xl font-bold text-gray-800">Berita lainnya</h2>
+          {beritaLainnya === null ? (
+            <p role="status" className="mt-4 text-red-700">
+              Berita lainnya belum dapat dimuat.
+            </p>
+          ) : beritaLainnya.length === 0 ? (
+            <p className="mt-4 text-gray-600">Belum ada berita lainnya.</p>
+          ) : (
+            <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+              {beritaLainnya.map((item) => (
+                <li key={item.slug} className="rounded-xl border bg-white p-4">
+                  <Link
+                    href={`/berita/${item.slug}`}
+                    className="font-semibold text-[#246b45] hover:underline"
+                  >
+                    {item.judul}
+                  </Link>
+                  <p className="mt-2 text-sm text-gray-600">{item.ringkasan}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </article>
     </main>
   );

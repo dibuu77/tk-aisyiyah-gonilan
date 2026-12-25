@@ -1,7 +1,7 @@
 
+import Image from "next/image";
 import { Suspense } from "react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { getApiBaseUrl, getPublicImageUrl } from "../../lib/api";
 
 export const metadata = {
   title: "Pengurus Sekolah",
@@ -9,10 +9,11 @@ export const metadata = {
 };
 
 async function getPengurus() {
+  const apiUrl = getApiBaseUrl();
   try {
-    if (!API_URL) return null;
+    if (!apiUrl) return null;
 
-    const response = await fetch(`${API_URL}/api/pengurus/`, {
+    const response = await fetch(`${apiUrl}/api/pengurus/`, {
       cache: "no-store",
     });
 
@@ -37,13 +38,7 @@ async function getPengurus() {
 }
 
 function getImageUrl(path) {
-  if (!path) return null;
-
-  if (path.startsWith("http://") || path.startsWith("https://")) {
-    return path;
-  }
-
-  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+  return getPublicImageUrl(path);
 }
 
 async function PengurusContent() {
@@ -53,7 +48,7 @@ async function PengurusContent() {
     <main className="flex-1 bg-[#fffdf7]">
 
       {/* HERO */}
-      <section className="bg-[#246b45] px-6 py-20 text-center text-white md:py-24">
+      <section className="page-banner px-6 py-20 text-center text-white md:py-24">
         <p className="font-semibold tracking-[0.2em] text-green-200">
           TENAGA PENDIDIK DAN KEPENDIDIKAN
         </p>
@@ -99,17 +94,20 @@ async function PengurusContent() {
             {pengurus.map((item) => (
               <article
                 key={item.id}
-                className="group w-full max-w-[340px] overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                className="card-lift group w-full max-w-[340px] overflow-hidden rounded-[26px] border border-gray-100 bg-white shadow-sm"
               >
 
                 {/* FOTO PENGURUS */}
-<div className="flex justify-center pt-8 pb-4">
-  <div className="h-56 w-56 overflow-hidden rounded-full border border-gray-100 shadow-md">
-    {item.foto ? (
-      <img
+<div className="flex justify-center px-6 pt-8 pb-4">
+  <div className="relative aspect-[2/3] w-full max-w-[224px] overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 shadow-md">
+    {item.foto && item.kredit_gambar ? (
+      <Image
         src={getImageUrl(item.foto)}
         alt={item.nama || "Foto pengurus"}
-        className="h-full w-full rounded-full object-cover"
+        fill
+        sizes="224px"
+        unoptimized
+        className="object-contain"
       />
     ) : (
       <div className="flex h-full w-full items-center justify-center rounded-full bg-gray-100">
@@ -136,7 +134,7 @@ async function PengurusContent() {
 
                   {item.periode && (
                     <p className="mt-2 text-sm text-gray-500">
-                      Periode {item.periode}
+                      Periode: {item.periode}
                     </p>
                   )}
 

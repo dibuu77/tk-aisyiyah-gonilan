@@ -1,0 +1,7 @@
+.git
+.env*
+.next
+node_modules
+dist
+coverage
+npm-debug.log*

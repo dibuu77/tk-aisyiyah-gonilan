@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fffdf7;
-  --foreground: #171717;
+  --background: #fffaf0;
+  --foreground: #20342b;
+  --brand: #18764d;
+  --brand-dark: #12583b;
+  --sunshine: #ffd166;
+  --coral: #ff8b72;
 }
 
 @theme inline {
@@ -15,5 +19,113 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+main > section.page-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 85% 15%, rgb(255 209 102 / 25%), transparent 26%),
+    linear-gradient(118deg, #15583d 0%, #18764d 56%, #35966a 100%);
+}
+
+main > section.page-banner::before,
+main > section.page-banner::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+main > section.page-banner::before {
+  top: -5rem;
+  right: 8%;
+  width: 15rem;
+  height: 15rem;
+  border: 2rem solid rgb(255 255 255 / 8%);
+  border-radius: 9999px;
+}
+
+main > section.page-banner::after {
+  bottom: -5rem;
+  left: 8%;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 2.5rem;
+  background: rgb(255 139 114 / 18%);
+  transform: rotate(22deg);
+}
+
+::selection {
+  color: #173c2b;
+  background: #ffe08a;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #f2a83b;
+  outline-offset: 3px;
+}
+
+.card-lift {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 45px rgb(26 72 49 / 12%);
+}
+
+.enter-up {
+  animation: enter-up 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.float-gently {
+  animation: float-gently 5s ease-in-out infinite;
+}
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float-gently {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -17,6 +17,38 @@ export default function KontakPage() {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [contactInfo, setContactInfo] = useState(null);
+  const [contactError, setContactError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadContactInfo() {
+      if (!API_URL) {
+        setContactError("Alamat API belum dikonfigurasi.");
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_URL}/api/profil/`, {
+          cache: "no-store",
+        });
+        if (!response.ok) {
+          throw new Error(`Gagal memuat kontak (${response.status}).`);
+        }
+        const result = await response.json();
+        if (active) setContactInfo(result);
+      } catch (error) {
+        console.error("Kontak sekolah gagal dimuat:", error);
+        if (active) setContactError("Kontak resmi belum dapat dimuat.");
+      }
+    }
+
+    void loadContactInfo();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -42,6 +74,11 @@ export default function KontakPage() {
     setMessage("");
 
     try {
+      if (!API_URL) {
+        setMessage("Alamat API belum dikonfigurasi.");
+        return;
+      }
+
       const response = await fetch(`${API_URL}/api/pesan/`, {
         method: "POST",
         headers: {
@@ -91,7 +128,7 @@ export default function KontakPage() {
   return (
     <main className="flex-1 bg-[#fffdf7]">
       {/* HERO */}
-      <section className="bg-[#246b45] px-6 py-20 text-center text-white md:py-28">
+      <section className="page-banner px-6 py-20 text-center text-white md:py-28">
         <p className="font-semibold tracking-widest text-green-200">
           HUBUNGI KAMI
         </p>
@@ -108,7 +145,45 @@ export default function KontakPage() {
 
       {/* FORM */}
       <section className="mx-auto max-w-3xl px-6 py-16 md:py-20">
-        <div className="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm md:p-10">
+        <div className="card-lift rounded-[28px] border border-gray-100 bg-white p-7 shadow-sm md:p-10">
+          <section aria-labelledby="official-contact-heading" className="mb-8">
+            <h2 id="official-contact-heading" className="text-xl font-bold text-gray-800">
+              Kontak resmi
+            </h2>
+            {contactError ? (
+              <p role="alert" className="mt-3 text-sm text-red-700">
+                {contactError}
+              </p>
+            ) : (
+              <dl className="mt-3 space-y-2 text-sm text-gray-600">
+                <div>
+                  <dt className="inline font-semibold">Alamat: </dt>
+                  <dd className="inline">
+                    {contactInfo?.alamat || "Menunggu konfirmasi pihak sekolah."}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">Jam layanan: </dt>
+                  <dd className="inline">
+                    {contactInfo?.jam_layanan || "Menunggu konfirmasi."}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">Telepon: </dt>
+                  <dd className="inline">
+                    {contactInfo?.telepon || "Kontak resmi menunggu konfirmasi."}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">Email: </dt>
+                  <dd className="inline">
+                    {contactInfo?.email || "Kontak resmi menunggu konfirmasi."}
+                  </dd>
+                </div>
+              </dl>
+            )}
+          </section>
+
           <h2 className="text-2xl font-bold text-gray-800">
             Kirim Pesan
           </h2>

@@ -1,17 +1,18 @@
-
+import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import ImageCredit from "../_components/ImageCredit";
+import { getApiBaseUrl, getPublicImageUrl } from "../../lib/api";
 
 // Mengambil data dari Django API
 async function getData(endpoint) {
+  const apiUrl = getApiBaseUrl();
   try {
-    if (!API_URL) {
+    if (!apiUrl) {
       throw new Error("NEXT_PUBLIC_API_URL belum dikonfigurasi");
     }
 
-    const url = `${API_URL}${endpoint}`;
+    const url = `${apiUrl}${endpoint}`;
 
     const response = await fetch(url, {
       cache: "no-store",
@@ -31,13 +32,7 @@ async function getData(endpoint) {
 
     const result = JSON.parse(responseText);
 
-    // Django menggunakan format { status, data }
-    if (result.status === "success") {
-      return result.data;
-    }
-
-    console.error("API RESPONSE ERROR:", result);
-    return null;
+    return result.status === "success" ? result.data : result;
   } catch (error) {
     console.error("FETCH ERROR:", error);
     return null;
@@ -46,13 +41,7 @@ async function getData(endpoint) {
 
 // Mengubah URL gambar menjadi URL lengkap
 function getImageUrl(path) {
-  if (!path) return null;
-
-  if (path.startsWith("http://") || path.startsWith("https://")) {
-    return path;
-  }
-
-  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+  return getPublicImageUrl(path);
 }
 
 function SectionTitle({ children }) {
@@ -89,11 +78,35 @@ async function ProfilContent() {
   const pengurus = Array.isArray(pengurusData)
     ? pengurusData
     : pengurusData?.results || [];
+  const misi = (dataProfil?.misi || "")
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const statistics = [
+    {
+      label: dataProfil?.statistik_1_label,
+      value: dataProfil?.statistik_1_nilai,
+    },
+    {
+      label: dataProfil?.statistik_2_label,
+      value: dataProfil?.statistik_2_nilai,
+    },
+    {
+      label: dataProfil?.statistik_3_label,
+      value: dataProfil?.statistik_3_nilai,
+    },
+  ].filter(
+    ({ label, value }) =>
+      label &&
+      label !== "Data demo" &&
+      value &&
+      value !== "Belum tersedia"
+  );
 
   return (
     <main className="flex-1 bg-[#fffdf7]">
       {/* HERO PROFIL */}
-      <section className="bg-[#246b45] px-6 py-20 text-center text-white md:py-28">
+      <section className="page-banner px-6 py-20 text-center text-white md:py-28">
         <p className="font-semibold tracking-widest text-green-200">
           TENTANG KAMI
         </p>
@@ -114,13 +127,20 @@ async function ProfilContent() {
 
           {dataProfil ? (
             <div className="grid items-center gap-10 md:grid-cols-2">
-              {dataProfil.gambar_utama && (
-                <img
-                  src={getImageUrl(dataProfil.gambar_utama)}
+              <div className="relative h-[350px] overflow-hidden rounded-2xl shadow-lg">
+                <Image
+                  src={
+                    dataProfil.gambar_utama && dataProfil.kredit_gambar
+                      ? getImageUrl(dataProfil.gambar_utama)
+                      : "/images/hero.jpeg"
+                  }
                   alt={dataProfil.nama || "Foto sekolah"}
-                  className="h-[350px] w-full rounded-2xl object-cover shadow-lg"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  unoptimized
+                  className="object-cover"
                 />
-              )}
+              </div>
 
               <div>
                 <h2 className="text-2xl font-bold text-[#246b45]">
@@ -137,27 +157,63 @@ async function ProfilContent() {
                   {dataProfil.tentang ||
                     "Informasi sekolah belum tersedia."}
                 </p>
+                {dataProfil.gambar_utama && dataProfil.kredit_gambar && (
+                  <ImageCredit credit={dataProfil.kredit_gambar} />
+                )}
 
                 <div className="mt-6 space-y-3 text-gray-700">
                   <p>
+                    <strong>Jenis organisasi:</strong>{" "}
+                    {dataProfil.jenis || "Menunggu konfirmasi"}
+                  </p>
+
+                  <p>
+                    <strong>Organisasi induk:</strong>{" "}
+                    {dataProfil.organisasi_induk || "Menunggu konfirmasi"}
+                  </p>
+
+                  <p>
                     <strong>Alamat:</strong>{" "}
-                    {dataProfil.alamat || "-"}
+                    {dataProfil.alamat || "Menunggu konfirmasi"}
                   </p>
 
                   <p>
-                    <strong>Telepon:</strong>{" "}
-                    {dataProfil.telepon || "-"}
+                    <strong>Jam layanan:</strong>{" "}
+                    {dataProfil.jam_layanan || "Menunggu konfirmasi"}
+                  </p>
+
+                  {dataProfil.siswa_aktif != null && (
+                    <p>
+                      <strong>Siswa aktif:</strong> {dataProfil.siswa_aktif}
+                    </p>
+                  )}
+
+                  {dataProfil.guru_aktif != null && (
+                    <p>
+                      <strong>Guru aktif:</strong> {dataProfil.guru_aktif}
+                    </p>
+                  )}
+
+                  {statistics.map(({ label, value }) => (
+                    <p key={label}>
+                      <strong>{label}:</strong> {value}
+                    </p>
+                  ))}
+
+                  <p>
+                    <strong>Telepon resmi:</strong>{" "}
+                    {dataProfil.telepon || "Menunggu konfirmasi"}
                   </p>
 
                   <p>
-                    <strong>Email:</strong>{" "}
-                    {dataProfil.email || "-"}
+                    <strong>Email resmi:</strong>{" "}
+                    {dataProfil.email || "Menunggu konfirmasi"}
                   </p>
                 </div>
               </div>
             </div>
           ) : (
-            <p className="text-gray-500">
+            <p role="alert" className="text-red-700">
               Informasi sekolah belum dapat dimuat.
             </p>
           )}
@@ -167,7 +223,7 @@ async function ProfilContent() {
         <section>
           <SectionTitle>Sejarah Sekolah</SectionTitle>
 
-          <div className="rounded-2xl bg-white p-8 shadow-sm">
+          <div className="card-lift rounded-[26px] bg-white p-8 shadow-sm">
             <p className="whitespace-pre-line leading-relaxed text-gray-600">
               {dataProfil?.sejarah ||
                 "Informasi sejarah belum tersedia."}
@@ -177,7 +233,7 @@ async function ProfilContent() {
 
         {/* VISI MISI */}
         <section className="grid gap-8 md:grid-cols-2">
-          <div className="rounded-2xl bg-[#e8f3e9] p-8">
+          <div className="card-lift rounded-[26px] bg-[#e8f3e9] p-8">
             <h2 className="mb-5 text-2xl font-bold text-[#246b45]">
               Visi
             </h2>
@@ -187,14 +243,20 @@ async function ProfilContent() {
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#fff2df] p-8">
+          <div className="card-lift rounded-[26px] bg-[#fff2df] p-8">
             <h2 className="mb-5 text-2xl font-bold text-[#b77925]">
               Misi
             </h2>
 
-            <p className="whitespace-pre-line leading-relaxed text-gray-700">
-              {dataProfil?.misi || "Misi sekolah belum tersedia."}
-            </p>
+            {misi.length ? (
+              <ol className="list-decimal space-y-2 pl-5 leading-relaxed text-gray-700">
+                {misi.map((item, index) => (
+                  <li key={`${index}-${item}`}>{item}</li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-gray-700">Misi menunggu konfirmasi.</p>
+            )}
           </div>
         </section>
 
@@ -217,16 +279,20 @@ async function ProfilContent() {
               {pengurus.map((item) => (
                 <article
                   key={item.id}
-                  className="overflow-hidden rounded-2xl bg-white text-center shadow-sm"
+                  className="card-lift overflow-hidden rounded-[26px] bg-white text-center shadow-sm"
                 >
-                  {item.foto && (
-                    <img
-                      src={getImageUrl(item.foto)}
-                      alt={item.nama || "Foto pengurus"}
-                      className="h-64 w-full object-cover"
-                    />
+                  {item.foto && item.kredit_gambar && (
+                    <div className="relative aspect-[2/3] w-full bg-gray-50">
+                      <Image
+                        src={getImageUrl(item.foto)}
+                        alt={item.nama || "Foto pengurus"}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        unoptimized
+                        className="object-contain"
+                      />
+                    </div>
                   )}
-
                   <div className="p-6">
                     <h3 className="text-lg font-bold text-gray-800">
                       {item.nama}
@@ -238,9 +304,10 @@ async function ProfilContent() {
 
                     {item.periode && (
                       <p className="mt-1 text-sm text-gray-500">
-                        {item.periode}
+                        Periode: {item.periode}
                       </p>
                     )}
+
                   </div>
                 </article>
               ))}

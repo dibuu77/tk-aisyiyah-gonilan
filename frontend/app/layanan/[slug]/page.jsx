@@ -1,14 +1,17 @@
 
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { getApiBaseUrl, getPublicImageUrl } from "../../../lib/api";
 
 async function getLayanan(slug) {
+  const apiUrl = getApiBaseUrl();
+  if (!apiUrl) return null;
+
   try {
     const response = await fetch(
-      `${API_URL}/api/layanan/${encodeURIComponent(slug)}/`,
+      `${apiUrl}/api/layanan/${encodeURIComponent(slug)}/`,
       { cache: "no-store" }
     );
 
@@ -25,13 +28,7 @@ async function getLayanan(slug) {
 }
 
 function getImageUrl(path) {
-  if (!path) return null;
-
-  if (path.startsWith("http://") || path.startsWith("https://")) {
-    return path;
-  }
-
-  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+  return getPublicImageUrl(path);
 }
 
 async function DetailLayananContent({ params }) {
@@ -42,7 +39,7 @@ async function DetailLayananContent({ params }) {
 
   return (
     <main className="flex-1 bg-[#fffdf7]">
-      <section className="bg-[#246b45] px-6 py-16 text-white md:py-20">
+      <section className="page-banner px-6 py-16 text-white md:py-20">
         <div className="mx-auto max-w-5xl">
           <Link
             href="/layanan"
@@ -62,14 +59,22 @@ async function DetailLayananContent({ params }) {
       </section>
 
       <article className="mx-auto max-w-5xl px-6 py-16">
-        {layanan.gambar && (
-          <img
-            src={getImageUrl(layanan.gambar)}
-            alt={layanan.nama}
-            className="mb-10 max-h-[480px] w-full rounded-3xl object-cover shadow-lg"
-          />
+        {layanan.gambar && layanan.kredit_gambar && (
+          <div className="relative mb-10 h-[280px] overflow-hidden rounded-[28px] bg-white shadow-lg sm:h-[400px]">
+            <Image
+              src={getImageUrl(layanan.gambar)}
+              alt={layanan.nama}
+              fill
+              sizes="(max-width: 768px) 100vw, 768px"
+              unoptimized
+              className={
+                ["penerimaan-peserta-didik-baru", "pembelajaran-interaktif"].includes(layanan.slug)
+                  ? "object-contain"
+                  : "object-cover"
+              }
+            />
+          </div>
         )}
-
         <h2 className="mb-5 text-2xl font-bold text-gray-800">
           Tentang Layanan
         </h2>
@@ -101,4 +106,15 @@ export default function DetailLayananPage({ params }) {
       <DetailLayananContent params={params} />
     </Suspense>
   );
+}
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const layanan = await getLayanan(slug);
+
+  return {
+    title: layanan?.nama || "Layanan tidak ditemukan",
+    description:
+      layanan?.ringkasan || "Informasi layanan menunggu konfirmasi.",
+  };
 }
