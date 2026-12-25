@@ -243,17 +243,4 @@ npm run lint
 npm run build
 ```
 
-CI menjalankan pemeriksaan backend dan frontend pada push serta pull request.
 
-## Data tugas yang masih harus dilengkapi
-
-- Konfirmasi pendaftaran objek ke dosen dan verifikasi organisasi induk.
-- Verifikasi data/kontak yang ditampilkan dan simpan bukti izin tertulis di
-  tempat yang diminta dosen (jangan unggah lembar bertanda tangan ke GitHub).
-- Pastikan izin tertulis penggunaan logo TK dan foto anak/pengurus sudah ada.
-- Tambahkan hingga tiga agenda mendatang setelah jadwalnya dikonfirmasi pihak
-  sekolah; saat ini halaman menampilkan bahwa agenda terverifikasi belum tersedia.
-- Pilih platform deployment, domain pribadi, DNS, PostgreSQL produksi, dan
-  object storage; dokumentasikan URL produksinya.
-- Uji ulang Docker dengan `DEBUG=False` serta persistensi volume setelah `down`/`up`,
-  siapkan akun penilai secara terpisah, video demo, dan slide PDF.
