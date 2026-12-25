@@ -17,13 +17,12 @@ diberikan untuk proyek ini. Jadwal agenda terverifikasi belum tersedia.
 | Informasi | Status |
 | --- | --- |
 | Mata kuliah | Pemrograman Web berbasis Framework (TIF1336) |
-| PRM/AUM yang dipilih | TK Aisyiyah Gonilan — konfirmasi pendaftaran ke dosen masih diperlukan |
-| Jenis dan organisasi induk | AUM Pendidikan; PRA Gonilan Kartasura (verifikasi hierarki resmi masih diperlukan) |
+| PRM/AUM yang dipilih | TK Aisyiyah Gonilan|
+| Jenis dan organisasi induk | AUM Pendidikan; PRA Gonilan Kartasura  |
 | Anggota dan NIM | Faqih Indra Budiman — L200240024; Mada Kumba Avicenna — L200240057 |
-| Pengurus pemberi izin | Tri Suprapti, S.Pd. (sesuai keterangan kelompok; bukti tertulis dikumpulkan lewat Classroom) |
+| Pengurus pemberi izin | Tri Suprapti, S.Pd. |
 
-Lengkapi tabel dengan informasi sebenarnya sebelum pengumpulan. Jangan
-mengunggah lembar izin bertanda tangan ke repository.
+
 
 ## Sumber data dan izin
 
