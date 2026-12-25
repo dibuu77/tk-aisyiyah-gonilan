@@ -34,6 +34,7 @@ mengunggah lembar izin bertanda tangan ke repository.
 | Alamat dan jam layanan | Google Maps TK Aisyiyah Gonilan | 2026-12-23 | Konfirmasikan perubahan jam kepada sekolah sebelum publikasi |
 | Foto pengurus, kegiatan, dan layanan | Berkas foto yang diberikan untuk proyek; diklaim berasal dari TK Aisyiyah Gonilan | 2026-12-23 | Pastikan izin publikasi, terutama foto anak yang wajahnya dapat dikenali |
 | Logo TK Aisyiyah Gonilan yang ditampilkan di situs | Berkas logo yang diberikan untuk proyek | 2026-12-25 | Izin penggunaan dikonfirmasi kelompok; simpan bukti tertulis di Classroom |
+| Logo Muhammadiyah | [Wikimedia Commons — File:Muhammadiyah.svg](https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg) | 2026-12-25 | K. H. Siradj Dahlan, vektor oleh Hibensis, lisensi CC BY-SA 4.0 (ditampilkan di footer tanpa diubah) |
 | Situs PP Muhammadiyah | Situs resmi Muhammadiyah — <https://muhammadiyah.or.id/> | — | Tautan organisasi tingkat pusat; bukan tautan khusus PRA Gonilan |
 | Instagram, YouTube, dan Google Maps | Profil Instagram TK Aisyiyah Gonilan dan Google Maps | 2026-12-23 | URL dicantumkan sebagai tautan terkait |
 | Tautan resmi organisasi induk langsung | Belum diberikan atau dikonfirmasi pihak TK | — | Minta tautan resmi PRA/PDA/PWA dari pengurus; jangan menebak atau mengganti dengan tautan pusat |
@@ -49,9 +50,10 @@ mengunggah lembar izin bertanda tangan ke repository.
   | Mada Kumba Avicenna | Frontend Next.js, integrasi API, dan tampilan responsif |
   | Bersama | Pengumpulan/verifikasi data, pengujian Docker, dokumentasi, dan presentasi |
 
-  Riwayat Git saat ini baru berisi satu commit awal dan belum menunjukkan
-  kontribusi dari kedua akun anggota. Buat commit secara terpisah sesuai
-  pekerjaan nyata masing-masing.
+  Riwayat Git sudah memuat commit dari kedua akun anggota: `dibu-969`
+  (Faqih Indra Budiman) dan `mackz-624` (Mada Kumba Avicenna). Periksa kembali
+  dan cocokkan tabel kontribusi dengan riwayat commit final sebelum
+  pengumpulan.
 - Kode Tugas 1 yang digunakan ulang: belum dicatat. Jika ada, cantumkan bagian
   dan repository asalnya; jangan mengklaim kode baru sebagai kode reuse.
 
@@ -96,6 +98,9 @@ Perlu Docker Desktop dan Docker Compose.
    ```powershell
    docker compose exec api uv run python manage.py seed_data
    ```
+
+   *(Di dalam container, `docker compose exec api python manage.py seed_data`
+   juga dapat digunakan karena `/opt/venv` sudah aktif di `PATH`.)*
 
    Perintah seed menolak database yang sudah berisi konten agar tidak
    menimpanya. Untuk memperbarui konten impor pada database yang sudah diisi,
@@ -173,14 +178,20 @@ Buka <http://localhost:3000>. File `.env.local` tidak boleh dimasukkan ke Git.
   XSS. Access token berlaku 30 menit dan refresh token 1 hari; dashboard
   mencoba memperbarui access token, lalu mengarahkan pengguna ke login jika
   refresh gagal. Risiko XSS tetap perlu ditinjau sebelum autentikasi produksi.
-- API publik: `/api/profil/`, `/api/layanan/`, `/api/berita/`,
-  `/api/pengurus/`, `/api/agenda/`, dan `/api/tautan/`.
+- API publik: `/api/profil/`, `/api/pengurus/`, `/api/layanan/`,
+  `/api/layanan/<slug>/`, `/api/berita/` (`?page=`, `?search=`),
+  `/api/berita/<slug>/`, `/api/agenda/` (`?waktu=akan-datang` /
+  `?waktu=selesai`), `/api/tautan/`, dan `POST /api/pesan/`.
+- Dokumentasi API: `/api/schema/` (OpenAPI) dan `/api/docs/` (Swagger UI).
+- Autentikasi dan kelola (khusus staf): `/api/auth/token/`,
+  `/api/auth/token/refresh/`, `/api/auth/me/`, `/api/kelola/berita/`, dan
+  `/api/kelola/pesan/` (termasuk aksi `POST /api/kelola/pesan/<id>/dibaca/`).
 
 ## Environment variables
 
 | File/variabel | Fungsi |
 | --- | --- |
-| `backend/.env.example` | `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, CORS/CSRF, `DATABASE_URL`, dan kredensial opsional S3 |
+| `backend/.env.example` | `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, CORS/CSRF, `DATABASE_URL`, dan konfigurasi opsional S3 (`AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`, `AWS_S3_ENDPOINT_URL`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_S3_ADDRESSING_STYLE`, `AWS_S3_SIGNATURE_VERSION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) |
 | `.env.example` | Variabel lokal Docker Compose: secret Django dan kredensial PostgreSQL; ganti placeholder sebelum dipakai |
 | `frontend/.env.example` | `NEXT_PUBLIC_API_URL` untuk browser dan `API_INTERNAL_URL` untuk Next.js di jaringan Docker |
 | `PORT` | Port Gunicorn; default `8000` |
@@ -191,18 +202,28 @@ PostgreSQL, serta object storage persisten melalui environment platform.
 
 ## Checklist produksi dan pengumpulan
 
-Semua bagian di bawah ini **belum dikerjakan** dan perlu dilengkapi setelah
-data serta izin tersedia:
+Bagian Docker lokal sudah diuji. Bagian deployment, domain, DNS, video, dan
+slide di bawah ini **belum dikerjakan** dan perlu dilengkapi sebelum tenggat:
 
 | Item tugas | Status/nilai yang akan diisi |
 | --- | --- |
-| Platform frontend/backend/database/media | Belum dipilih |
+| Uji Docker lokal (`db`, `api`, `web`, `seed_data`, `createsuperuser`, `/admin/`) | Sudah diuji lokal (`DEBUG=True`); uji ulang sekali dengan `DEBUG=False` sebelum demo |
+| Platform frontend/backend/database/media | Belum dipilih (rencana: Vercel, Render, Neon PostgreSQL, Supabase Storage / Cloudflare R2) |
 | Domain frontend dan registrar | Belum didaftarkan |
-| Record DNS | Belum dibuat |
 | URL frontend, API, dan `/api/docs/` | Belum tersedia |
 | Akun demo staf untuk dosen | Dibuat dan dikirim terpisah; jangan commit |
 | Video demo 5–10 menit | Belum direkam |
 | Slide PDF dan presentasi kelas | Belum disiapkan |
+
+### Informasi domain dan DNS (isi setelah deploy)
+
+- Registrar: *Belum didaftarkan*
+- Nama domain: *Belum didaftarkan*
+
+| Tipe | Name / Host | Value / Target | Keterangan |
+| --- | --- | --- | --- |
+| CNAME | *Belum diisi* | *Belum diisi* | Subdomain frontend |
+| CNAME | *Opsional* | *Opsional* | Subdomain API (bonus) |
 
 Video perlu memperlihatkan halaman publik/responsif, Swagger, login dashboard,
 tambah berita bergambar, validasi/kirim pesan, Docker dari clone bersih, serta
@@ -228,8 +249,6 @@ CI menjalankan pemeriksaan backend dan frontend pada push serta pull request.
 ## Data tugas yang masih harus dilengkapi
 
 - Konfirmasi pendaftaran objek ke dosen dan verifikasi organisasi induk.
-- Cocokkan draf kontribusi dengan pekerjaan serta commit nyata masing-masing
-  anggota; pastikan keduanya membuat commit dari akun sendiri.
 - Verifikasi data/kontak yang ditampilkan dan simpan bukti izin tertulis di
   tempat yang diminta dosen (jangan unggah lembar bertanda tangan ke GitHub).
 - Pastikan izin tertulis penggunaan logo TK dan foto anak/pengurus sudah ada.
@@ -237,5 +256,5 @@ CI menjalankan pemeriksaan backend dan frontend pada push serta pull request.
   sekolah; saat ini halaman menampilkan bahwa agenda terverifikasi belum tersedia.
 - Pilih platform deployment, domain pribadi, DNS, PostgreSQL produksi, dan
   object storage; dokumentasikan URL produksinya.
-- Uji Docker dari clone bersih, siapkan akun penilai secara terpisah, video
-  demo, dan slide PDF.
+- Uji ulang Docker dengan `DEBUG=False` serta persistensi volume setelah `down`/`up`,
+  siapkan akun penilai secara terpisah, video demo, dan slide PDF.
