@@ -4,6 +4,7 @@ from .models import (
     Pengurus,
     Layanan,
     Berita,
+    BeritaGambar,
     Agenda,
     PesanMasuk,
     TautanTerkait,
@@ -41,6 +42,12 @@ class LayananAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("nama",)}
 
 
+class BeritaGambarInline(admin.TabularInline):
+    model = BeritaGambar
+    extra = 1
+    fields = ("gambar", "keterangan", "kredit_gambar", "urutan")
+
+
 @admin.register(Berita)
 class BeritaAdmin(admin.ModelAdmin):
     list_display = ("judul", "status", "tanggal_terbit")
@@ -48,6 +55,7 @@ class BeritaAdmin(admin.ModelAdmin):
     search_fields = ("judul", "isi")
     date_hierarchy = "tanggal_terbit"
     prepopulated_fields = {"slug": ("judul",)}
+    inlines = [BeritaGambarInline]
 
 
 @admin.register(Agenda)

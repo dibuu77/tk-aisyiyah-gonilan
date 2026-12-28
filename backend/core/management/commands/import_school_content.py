@@ -4,7 +4,15 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from core.models import Agenda, Berita, Layanan, Pengurus, Profil, TautanTerkait
+from core.models import (
+    Agenda,
+    Berita,
+    BeritaGambar,
+    Layanan,
+    Pengurus,
+    Profil,
+    TautanTerkait,
+)
 
 
 CONTENT_ROOT = settings.BASE_DIR / "core" / "content_assets"
@@ -39,11 +47,26 @@ SCHOOL_ABOUT = (
     "Menuju Sekolah Ramah Anak."
 )
 SCHOOL_VISION = (
+    "Terbentuknya generasi berbasis Al-Islam, Ke-’Aisyiyahan/Ke-Muhammadiyahan "
+    "yang beriman, bertaqwa, berakhlak karimah, percaya diri, sehat, kreatif, "
+    "inovatif, adaptif, dan responsif terhadap perkembangan zaman, serta "
+    "menjunjung tinggi nilai nasional melalui pembelajaran mendalam yang "
+    "menyenangkan dan bermakna."
+)
+PREVIOUS_SCHOOL_VISION = (
     "Terwujudnya generasi anak usia dini yang beriman, berakhlak mulia, "
     "mandiri, kreatif, dan memiliki semangat belajar melalui pendidikan "
     "yang menyenangkan dan berlandaskan nilai-nilai Islam."
 )
 SCHOOL_MISSION = (
+    "Membangun pondasi karakter sesuai nilai-nilai Al-Islam, "
+    "Ke-’Aisyiyahan/Ke-Muhammadiyahan.\n"
+    "Menyelenggarakan pembelajaran yang mindful (sadar dan aktif), meaningful "
+    "(bermakna), dan joyful (menyenangkan dan memotivasi).\n"
+    "Mengembangkan peran guru sebagai fasilitator pembelajaran anak.\n"
+    "Menjalin kolaborasi dengan orang tua dan komunitas."
+)
+PREVIOUS_SCHOOL_MISSION = (
     "Menanamkan nilai-nilai keislaman dan membiasakan perilaku berakhlak "
     "mulia sejak dini.\n"
     "Mengembangkan potensi anak sesuai tahap pertumbuhan dan perkembangannya.\n"
@@ -52,6 +75,17 @@ SCHOOL_MISSION = (
     "Menumbuhkan sikap mandiri, disiplin, percaya diri, dan bertanggung jawab.\n"
     "Membangun kerja sama antara sekolah, orang tua, dan masyarakat dalam "
     "mendukung perkembangan anak."
+)
+SCHOOL_GOALS = (
+    "Memberikan layanan pendidikan anak usia dini yang berkualitas.\n"
+    "Memberikan kurikulum yang bermuatan nilai-nilai Al-Islam, "
+    "Ke-’Aisyiyahan/Ke-Muhammadiyahan.\n"
+    "Mewujudkan anak usia dini yang beriman, bertakwa, berakhlak karimah, "
+    "memiliki kesehatan fisik dan mental yang optimal, kreatif, inovatif, "
+    "adaptif, dan responsif terhadap perkembangan zaman.\n"
+    "Mempersiapkan kesiapan sekolah yang mencakup kemampuan akademik dasar, "
+    "sosial-emosional, dan kemandirian yang diperlukan untuk melanjutkan "
+    "pendidikan ke jenjang berikutnya."
 )
 PREVIOUS_ABOUT = "TK Aisyiyah Gonilan berada di bawah PRA Gonilan Kartasura."
 MAPS_URL = (
@@ -85,6 +119,7 @@ class Command(BaseCommand):
                 sejarah=SCHOOL_HISTORY,
                 visi=SCHOOL_VISION,
                 misi=SCHOOL_MISSION,
+                tujuan=SCHOOL_GOALS,
                 alamat=MAPS_ADDRESS,
                 telepon="085803203603",
                 email="tkaisygonilan@gmail.com",
@@ -110,10 +145,20 @@ class Command(BaseCommand):
             profile.tentang = SCHOOL_ABOUT
         if not profile.sejarah or profile.sejarah.startswith("[DEMO]"):
             profile.sejarah = SCHOOL_HISTORY
-        if not profile.visi or profile.visi.startswith("[DEMO]"):
+        if (
+            not profile.visi
+            or profile.visi.startswith("[DEMO]")
+            or profile.visi == PREVIOUS_SCHOOL_VISION
+        ):
             profile.visi = SCHOOL_VISION
-        if not profile.misi or profile.misi.startswith("[DEMO]"):
+        if (
+            not profile.misi
+            or profile.misi.startswith("[DEMO]")
+            or profile.misi == PREVIOUS_SCHOOL_MISSION
+        ):
             profile.misi = SCHOOL_MISSION
+        if not profile.tujuan or profile.tujuan.startswith("[DEMO]"):
+            profile.tujuan = SCHOOL_GOALS
         if profile.alamat in {
             "",
             "Tuwak RT 01/RW 02, Gonilan, Kartasura, Sukoharjo",
@@ -306,6 +351,17 @@ class Command(BaseCommand):
                     "pada 11 Desember 2024."
                 ),
                 "gambar": "berita-outbound.jpeg",
+                "galeri": (
+                    {
+                        "gambar": "berita-outbound-2.jpg",
+                        "kredit_gambar": "Dokumentasi sekolah",
+                        "keterangan": (
+                            "Kegiatan menanam bibit saat outbound di "
+                            "Kampung Karet, Karanganyar."
+                        ),
+                        "urutan": 1,
+                    },
+                ),
             },
         )
 
@@ -352,6 +408,15 @@ class Command(BaseCommand):
                 obj.save(update_fields=("judul", "ringkasan", "isi", "updated_at"))
             if not obj.gambar_sampul:
                 self._attach_image(obj, "gambar_sampul", data["gambar"])
+            for slide in data.get("galeri", ()):
+                if not obj.galeri.filter(urutan=slide["urutan"]).exists():
+                    gallery_item = BeritaGambar(
+                        berita=obj,
+                        kredit_gambar=slide["kredit_gambar"],
+                        keterangan=slide["keterangan"],
+                        urutan=slide["urutan"],
+                    )
+                    self._attach_image(gallery_item, "gambar", slide["gambar"])
 
         self.stdout.write(
             self.style.SUCCESS(

@@ -48,6 +48,7 @@ class ProfilAPITest(APITestCase):
             sejarah="Sejarah sekolah",
             visi="Visi sekolah",
             misi="Misi sekolah",
+            tujuan="Tujuan sekolah",
             alamat="Gonilan, Kartasura",
             telepon="08123456789",
             email="sekolah@example.com",
@@ -486,18 +487,22 @@ class ImportSchoolContentCommandTest(APITestCase):
                         "Menuju Sekolah Ramah Anak."
                     ),
                 )
-                self.assertIn("generasi anak usia dini", profile.visi)
-                self.assertIn("Menanamkan nilai-nilai keislaman", profile.misi)
+                self.assertIn("generasi berbasis Al-Islam", profile.visi)
+                self.assertIn("Membangun pondasi karakter", profile.misi)
+                self.assertIn("layanan pendidikan anak usia dini", profile.tujuan)
                 profile.sejarah = "Sejarah terkonfirmasi"
                 profile.tentang = "Tentang terkonfirmasi"
                 profile.visi = "Visi terkonfirmasi"
                 profile.misi = "Misi terkonfirmasi"
+                profile.tujuan = "Tujuan terkonfirmasi"
                 profile.save()
                 call_command("import_school_content")
 
         self.assertEqual(Pengurus.objects.count(), 2)
         self.assertEqual(Layanan.objects.count(), 4)
         self.assertEqual(Berita.objects.count(), 3)
+        outbound = Berita.objects.get(slug="outbound-di-kampung-karet-karanganyar")
+        self.assertEqual(outbound.galeri.count(), 1)
         self.assertEqual(Agenda.objects.count(), 0)
         profile = Profil.objects.get()
         self.assertEqual(profile.nama, "TK Aisyiyah Gonilan")
@@ -508,6 +513,7 @@ class ImportSchoolContentCommandTest(APITestCase):
         self.assertEqual(profile.sejarah, "Sejarah terkonfirmasi")
         self.assertEqual(profile.visi, "Visi terkonfirmasi")
         self.assertEqual(profile.misi, "Misi terkonfirmasi")
+        self.assertEqual(profile.tujuan, "Tujuan terkonfirmasi")
         self.assertEqual(
             profile.alamat,
             (

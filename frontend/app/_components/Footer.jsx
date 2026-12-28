@@ -44,12 +44,12 @@ export default async function Footer() {
         <div className="relative grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="mb-4 flex items-center gap-3">
-              <span className="grid h-14 w-14 place-items-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-md">
+              <span className="grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-white p-0.5 shadow-md">
                 <Image
-                  src="/images/logo-tk-aisyiyah-gonilan.jpg"
+                  src="/images/logo-tk-aisyiyah-gonilan-baru.jpg"
                   alt="Logo TK Aisyiyah Gonilan"
-                  width={48}
-                  height={48}
+                  width={52}
+                  height={52}
                   className="h-full w-full object-contain"
                 />
               </span>

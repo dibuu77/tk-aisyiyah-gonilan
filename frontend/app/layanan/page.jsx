@@ -68,7 +68,7 @@ async function LayananContent() {
                 className="card-lift group overflow-hidden rounded-[28px] border border-gray-100 bg-white shadow-sm"
               >
                 {item.gambar && item.kredit_gambar && (
-                  <div className="relative h-56 overflow-hidden bg-white">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-white">
                     <Image
                       src={getPublicImageUrl(item.gambar)}
                       alt={item.nama}
@@ -76,9 +76,9 @@ async function LayananContent() {
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       unoptimized
                       className={
-                        ["penerimaan-peserta-didik-baru", "pembelajaran-interaktif"].includes(item.slug)
+                        item.slug === "penerimaan-peserta-didik-baru"
                           ? "object-contain"
-                          : "object-cover transition duration-500 group-hover:scale-105"
+                          : "object-cover object-center transition duration-500 group-hover:scale-105"
                       }
                     />
                   </div>

@@ -36,14 +36,14 @@ export default function Navbar() {
       <nav className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="flex min-h-[78px] items-center">
           <Link href="/" className="group flex shrink-0 items-center gap-3">
-            <div className="relative h-[52px] w-[52px] overflow-hidden rounded-2xl bg-[#f0f7ed] ring-1 ring-[#dcebd9] transition-transform group-hover:rotate-[-4deg] sm:h-[58px] sm:w-[58px]">
+            <div className="relative h-[52px] w-[52px] overflow-hidden rounded-full bg-white ring-1 ring-[#dcebd9] transition-transform group-hover:rotate-[-4deg] sm:h-[58px] sm:w-[58px]">
               <Image
-                src="/images/logo-tk-aisyiyah-gonilan.jpg"
+                src="/images/logo-tk-aisyiyah-gonilan-baru.jpg"
                 alt="Logo TK Aisyiyah Gonilan"
                 fill
                 priority
                 sizes="80px"
-                className="object-contain"
+                className="object-contain p-0.5"
               />
             </div>
 

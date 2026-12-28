@@ -48,6 +48,7 @@ class Profil(models.Model):
     sejarah = models.TextField(blank=True)
     visi = models.TextField(blank=True)
     misi = models.TextField(blank=True)
+    tujuan = models.TextField(blank=True)
 
     alamat = models.TextField(blank=True)
     telepon = models.CharField(max_length=30, blank=True)
@@ -188,6 +189,26 @@ class Berita(models.Model):
 
     def __str__(self):
         return self.judul
+
+
+class BeritaGambar(models.Model):
+    berita = models.ForeignKey(
+        Berita,
+        on_delete=models.CASCADE,
+        related_name="galeri",
+    )
+    gambar = models.ImageField(upload_to="berita/")
+    kredit_gambar = models.CharField(max_length=250, blank=True)
+    keterangan = models.CharField(max_length=250, blank=True)
+    urutan = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["urutan", "id"]
+        verbose_name = "Gambar Galeri Berita"
+        verbose_name_plural = "Gambar Galeri Berita"
+
+    def __str__(self):
+        return f"{self.berita.judul} - Foto {self.urutan}"
 
 
 class Agenda(models.Model):

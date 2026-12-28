@@ -39,12 +39,6 @@ export default function Hero({ profil }) {
             >
               Kenali sekolah <span aria-hidden="true">→</span>
             </Link>
-            <Link
-              href="/layanan"
-              className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#d6e7d5] bg-white/80 px-6 font-bold text-[#276344] transition hover:-translate-y-0.5 hover:border-[#18764d] hover:bg-white"
-            >
-              Lihat program
-            </Link>
           </div>
           <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-[#607567]">
             <span><span className="mr-2 text-[#ff8b72]">●</span>Belajar</span>
@@ -72,14 +66,6 @@ export default function Hero({ profil }) {
                 unoptimized
                 className="object-cover transition-transform duration-700 hover:scale-[1.04]"
               />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#173e2c]/80 to-transparent px-5 pb-5 pt-16 text-white sm:px-7 sm:pb-7">
-                <p className="text-sm font-bold sm:text-base">Salam hangat dari Gonilan</p>
-                <p className="mt-1 text-xs text-white/80">
-                  {verifiedImage
-                    ? "Foto sekolah"
-                    : "Foto proyek · sumber dan izin menunggu konfirmasi"}
-                </p>
-              </div>
             </div>
           </div>
           <div aria-hidden="true" className="absolute -bottom-5 left-14 -z-10 h-24 w-24 rounded-full bg-[#ff8b72]/35 blur-xl" />

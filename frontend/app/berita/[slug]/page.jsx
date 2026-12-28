@@ -1,8 +1,8 @@
 
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import ImageCarousel from "../../_components/ImageCarousel";
 import { getApiBaseUrl, getPublicImageUrl } from "../../../lib/api";
 
 async function getBerita(slug) {
@@ -61,6 +61,25 @@ async function DetailBeritaContent({ params }) {
 
   if (!berita) notFound();
 
+  const slides = [];
+  if (berita.gambar_sampul && berita.kredit_gambar) {
+    slides.push({
+      src: getImageUrl(berita.gambar_sampul),
+      alt: berita.judul,
+    });
+  }
+  if (Array.isArray(berita.galeri)) {
+    for (const item of berita.galeri) {
+      if (item.gambar && item.kredit_gambar) {
+        slides.push({
+          src: getImageUrl(item.gambar),
+          alt: item.keterangan || berita.judul,
+          caption: item.keterangan || "",
+        });
+      }
+    }
+  }
+
   return (
     <main className="flex-1 bg-[#fffdf7]">
       {/* HEADER */}
@@ -85,18 +104,7 @@ async function DetailBeritaContent({ params }) {
 
       {/* ARTICLE */}
       <article className="mx-auto max-w-4xl px-6 py-16">
-        {berita.gambar_sampul && berita.kredit_gambar && (
-          <div className="relative mb-10 h-[280px] overflow-hidden rounded-[28px] shadow-lg sm:h-[420px]">
-            <Image
-              src={getImageUrl(berita.gambar_sampul)}
-              alt={berita.judul}
-              fill
-              sizes="(max-width: 768px) 100vw, 768px"
-              unoptimized
-              className="object-cover"
-            />
-          </div>
-        )}
+        <ImageCarousel slides={slides} />
         <div className="whitespace-pre-line text-base leading-8 text-gray-700 md:text-lg">
           {berita.isi}
         </div>

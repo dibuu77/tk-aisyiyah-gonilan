@@ -132,12 +132,6 @@ async function PengurusContent() {
                     {item.jabatan}
                   </p>
 
-                  {item.periode && (
-                    <p className="mt-2 text-sm text-gray-500">
-                      Periode: {item.periode}
-                    </p>
-                  )}
-
                 </div>
               </article>
             ))}

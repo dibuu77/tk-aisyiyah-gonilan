@@ -68,7 +68,11 @@ class BeritaViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = BeritaPagination
 
     def get_queryset(self):
-        return Berita.objects.published().order_by("-tanggal_terbit")
+        return (
+            Berita.objects.published()
+            .prefetch_related("galeri")
+            .order_by("-tanggal_terbit")
+        )
 
 
 class AgendaViewSet(viewsets.ReadOnlyModelViewSet):
@@ -100,7 +104,7 @@ class TautanViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class StaffBeritaViewSet(viewsets.ModelViewSet):
-    queryset = Berita.objects.all().order_by("-tanggal_terbit")
+    queryset = Berita.objects.prefetch_related("galeri").order_by("-tanggal_terbit")
     serializer_class = BeritaSerializer
     permission_classes = [IsStaffUser]
     parser_classes = [JSONParser, FormParser, MultiPartParser]

@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import About from "../_components/About";
 import ImageCredit from "../_components/ImageCredit";
+import SchoolStats from "../_components/SchoolStats";
 import { getApiBaseUrl, getPublicImageUrl } from "../../lib/api";
 
 // Mengambil data dari Django API
@@ -55,7 +57,7 @@ function SectionTitle({ children }) {
 export const metadata = {
   title: "Profil Sekolah",
   description:
-    "Profil, sejarah, visi, dan misi TK Aisyiyah Gonilan.",
+    "Profil, sejarah, visi, misi, dan tujuan TK Aisyiyah Gonilan.",
 };
 
 // Konten halaman profil
@@ -82,26 +84,10 @@ async function ProfilContent() {
     .split(/\r?\n/)
     .map((item) => item.trim())
     .filter(Boolean);
-  const statistics = [
-    {
-      label: dataProfil?.statistik_1_label,
-      value: dataProfil?.statistik_1_nilai,
-    },
-    {
-      label: dataProfil?.statistik_2_label,
-      value: dataProfil?.statistik_2_nilai,
-    },
-    {
-      label: dataProfil?.statistik_3_label,
-      value: dataProfil?.statistik_3_nilai,
-    },
-  ].filter(
-    ({ label, value }) =>
-      label &&
-      label !== "Data demo" &&
-      value &&
-      value !== "Belum tersedia"
-  );
+  const tujuan = (dataProfil?.tujuan || "")
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
 
   return (
     <main className="flex-1 bg-[#fffdf7]">
@@ -119,6 +105,12 @@ async function ProfilContent() {
           Mengenal lebih dekat TK Aisyiyah Bustanul Athfal Gonilan.
         </p>
       </section>
+
+      <About profil={dataProfil} showLink={false} />
+      <SchoolStats
+        profil={dataProfil}
+        className="relative z-10 -mt-5 px-5 pb-4 sm:px-8"
+      />
 
       <div className="mx-auto max-w-7xl space-y-20 px-6 py-16 md:py-24">
         {/* INFORMASI SEKOLAH */}
@@ -144,7 +136,7 @@ async function ProfilContent() {
 
               <div>
                 <h2 className="text-2xl font-bold text-[#246b45]">
-                  {dataProfil.nama}
+                  Informasi & Kontak
                 </h2>
 
                 {dataProfil.tagline && (
@@ -153,25 +145,11 @@ async function ProfilContent() {
                   </p>
                 )}
 
-                <p className="mt-4 whitespace-pre-line leading-relaxed text-gray-600">
-                  {dataProfil.tentang ||
-                    "Informasi sekolah belum tersedia."}
-                </p>
                 {dataProfil.gambar_utama && dataProfil.kredit_gambar && (
                   <ImageCredit credit={dataProfil.kredit_gambar} />
                 )}
 
                 <div className="mt-6 space-y-3 text-gray-700">
-                  <p>
-                    <strong>Jenis organisasi:</strong>{" "}
-                    {dataProfil.jenis || "Menunggu konfirmasi"}
-                  </p>
-
-                  <p>
-                    <strong>Organisasi induk:</strong>{" "}
-                    {dataProfil.organisasi_induk || "Menunggu konfirmasi"}
-                  </p>
-
                   <p>
                     <strong>Alamat:</strong>{" "}
                     {dataProfil.alamat || "Menunggu konfirmasi"}
@@ -181,24 +159,6 @@ async function ProfilContent() {
                     <strong>Jam layanan:</strong>{" "}
                     {dataProfil.jam_layanan || "Menunggu konfirmasi"}
                   </p>
-
-                  {dataProfil.siswa_aktif != null && (
-                    <p>
-                      <strong>Siswa aktif:</strong> {dataProfil.siswa_aktif}
-                    </p>
-                  )}
-
-                  {dataProfil.guru_aktif != null && (
-                    <p>
-                      <strong>Guru aktif:</strong> {dataProfil.guru_aktif}
-                    </p>
-                  )}
-
-                  {statistics.map(({ label, value }) => (
-                    <p key={label}>
-                      <strong>{label}:</strong> {value}
-                    </p>
-                  ))}
 
                   <p>
                     <strong>Telepon resmi:</strong>{" "}
@@ -231,7 +191,7 @@ async function ProfilContent() {
           </div>
         </section>
 
-        {/* VISI MISI */}
+        {/* VISI, MISI, DAN TUJUAN */}
         <section className="grid gap-8 md:grid-cols-2">
           <div className="card-lift rounded-[26px] bg-[#e8f3e9] p-8">
             <h2 className="mb-5 text-2xl font-bold text-[#246b45]">
@@ -249,13 +209,41 @@ async function ProfilContent() {
             </h2>
 
             {misi.length ? (
-              <ol className="list-decimal space-y-2 pl-5 leading-relaxed text-gray-700">
-                {misi.map((item, index) => (
-                  <li key={`${index}-${item}`}>{item}</li>
-                ))}
-              </ol>
+              <>
+                <p className="mb-4 leading-relaxed text-gray-700">
+                  Misi TK ‘Aisyiyah Gonilan dirancang sebagai langkah strategis
+                  untuk mewujudkan visi melalui:
+                </p>
+                <ol className="list-decimal space-y-2 pl-5 leading-relaxed text-gray-700">
+                  {misi.map((item, index) => (
+                    <li key={`${index}-${item}`}>{item}</li>
+                  ))}
+                </ol>
+              </>
             ) : (
               <p className="text-gray-700">Misi menunggu konfirmasi.</p>
+            )}
+          </div>
+
+          <div className="card-lift rounded-[26px] bg-[#ffe8e1] p-8 md:col-span-2">
+            <h2 className="mb-5 text-2xl font-bold text-[#b84c35]">
+              Tujuan
+            </h2>
+
+            {tujuan.length ? (
+              <>
+                <p className="mb-4 leading-relaxed text-gray-700">
+                  TK ‘Aisyiyah Gonilan menetapkan tujuan yang konkret dan
+                  terukur untuk mewujudkan visi yang telah ditetapkan:
+                </p>
+                <ul className="list-disc space-y-2 pl-5 leading-relaxed text-gray-700">
+                  {tujuan.map((item, index) => (
+                    <li key={`${index}-${item}`}>{item}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="text-gray-700">Tujuan menunggu konfirmasi.</p>
             )}
           </div>
         </section>
@@ -301,12 +289,6 @@ async function ProfilContent() {
                     <p className="mt-2 text-[#246b45]">
                       {item.jabatan}
                     </p>
-
-                    {item.periode && (
-                      <p className="mt-1 text-sm text-gray-500">
-                        Periode: {item.periode}
-                      </p>
-                    )}
 
                   </div>
                 </article>

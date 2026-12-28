@@ -60,7 +60,7 @@ async function DetailLayananContent({ params }) {
 
       <article className="mx-auto max-w-5xl px-6 py-16">
         {layanan.gambar && layanan.kredit_gambar && (
-          <div className="relative mb-10 h-[280px] overflow-hidden rounded-[28px] bg-white shadow-lg sm:h-[400px]">
+          <div className="relative mx-auto mb-10 aspect-[4/3] max-h-[560px] w-full overflow-hidden rounded-[28px] bg-white shadow-lg">
             <Image
               src={getImageUrl(layanan.gambar)}
               alt={layanan.nama}
@@ -68,9 +68,9 @@ async function DetailLayananContent({ params }) {
               sizes="(max-width: 768px) 100vw, 768px"
               unoptimized
               className={
-                ["penerimaan-peserta-didik-baru", "pembelajaran-interaktif"].includes(layanan.slug)
+                layanan.slug === "penerimaan-peserta-didik-baru"
                   ? "object-contain"
-                  : "object-cover"
+                  : "object-cover object-center"
               }
             />
           </div>

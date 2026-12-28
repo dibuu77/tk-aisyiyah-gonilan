@@ -7,6 +7,7 @@ from .models import (
     Pengurus,
     Layanan,
     Berita,
+    BeritaGambar,
     Agenda,
     PesanMasuk,
     TautanTerkait,
@@ -31,7 +32,15 @@ class LayananSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class BeritaGambarSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BeritaGambar
+        fields = ("id", "gambar", "kredit_gambar", "keterangan", "urutan")
+
+
 class BeritaSerializer(serializers.ModelSerializer):
+    galeri = BeritaGambarSerializer(many=True, read_only=True)
+
     class Meta:
         model = Berita
         fields = "__all__"

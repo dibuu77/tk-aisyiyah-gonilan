@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function About({ profil }) {
+export default function About({ profil, showLink = true }) {
   return (
     <section id="profil" className="bg-white py-16 md:py-20">
       <div className="mx-auto max-w-7xl px-6">
@@ -15,13 +15,15 @@ export default function About({ profil }) {
             <p className="mt-5 whitespace-pre-line text-base leading-7 text-[#66766b]">
               {profil?.tentang || "Informasi profil menunggu konfirmasi."}
             </p>
-            <Link
-              href="/profil"
-              className="group mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#e8f4e8] px-5 font-bold text-[#18764d] transition hover:bg-[#d9ecd8]"
-            >
-              Baca profil dan visi misi
-              <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
-            </Link>
+            {showLink && (
+              <Link
+                href="/profil"
+                className="group mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#e8f4e8] px-5 font-bold text-[#18764d] transition hover:bg-[#d9ecd8]"
+              >
+                Baca profil, visi, misi, dan tujuan
+                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+              </Link>
+            )}
           </div>
           <dl className="grid gap-3 text-sm text-[#405c49] sm:grid-cols-2">
             <div className="card-lift rounded-[24px] border border-[#dcebd9] bg-[#eff8ee] p-5">
