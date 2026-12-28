@@ -3,6 +3,7 @@ from .models import (
     Profil,
     Pengurus,
     Layanan,
+    LayananGambar,
     Berita,
     BeritaGambar,
     Agenda,
@@ -35,11 +36,18 @@ class PengurusAdmin(admin.ModelAdmin):
     list_editable = ("urutan",)
 
 
+class LayananGambarInline(admin.TabularInline):
+    model = LayananGambar
+    extra = 1
+    fields = ("gambar", "keterangan", "kredit_gambar", "urutan")
+
+
 @admin.register(Layanan)
 class LayananAdmin(admin.ModelAdmin):
     list_display = ("nama", "slug", "urutan")
     search_fields = ("nama",)
     prepopulated_fields = {"slug": ("nama",)}
+    inlines = [LayananGambarInline]
 
 
 class BeritaGambarInline(admin.TabularInline):

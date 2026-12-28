@@ -18,6 +18,7 @@ from .models import (
     Agenda,
     Berita,
     Layanan,
+    LayananGambar,
     PesanMasuk,
     Pengurus,
     Profil,
@@ -94,6 +95,37 @@ class LayananAPITest(APITestCase):
         )
 
         self.assertNotEqual(first.slug, second.slug)
+
+    def test_layanan_menyertakan_galeri_terurut(self):
+        image_buffer = BytesIO()
+        Image.new("RGB", (10, 10), color="green").save(image_buffer, format="PNG")
+        layanan = Layanan.objects.create(
+            nama="Program Galeri",
+            ringkasan="Ringkasan",
+            deskripsi="Deskripsi",
+        )
+        with TemporaryDirectory() as media_dir, override_settings(MEDIA_ROOT=media_dir):
+            LayananGambar.objects.create(
+                layanan=layanan,
+                gambar=SimpleUploadedFile("b.png", image_buffer.getvalue(), content_type="image/png"),
+                kredit_gambar="Dokumentasi sekolah",
+                keterangan="Slide 2",
+                urutan=2,
+            )
+            LayananGambar.objects.create(
+                layanan=layanan,
+                gambar=SimpleUploadedFile("a.png", image_buffer.getvalue(), content_type="image/png"),
+                kredit_gambar="Dokumentasi sekolah",
+                keterangan="Slide 1",
+                urutan=1,
+            )
+            response = self.client.get(f"/api/layanan/{layanan.slug}/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [item["keterangan"] for item in response.data["galeri"]],
+            ["Slide 1", "Slide 2"],
+        )
 
 
 class BeritaAPITest(APITestCase):

@@ -48,7 +48,7 @@ class PengurusViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class LayananViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Layanan.objects.all()
+    queryset = Layanan.objects.prefetch_related("galeri")
     serializer_class = LayananSerializer
     permission_classes = [AllowAny]
     lookup_field = "slug"

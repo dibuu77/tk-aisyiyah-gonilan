@@ -138,6 +138,26 @@ class Layanan(models.Model):
         return self.nama
 
 
+class LayananGambar(models.Model):
+    layanan = models.ForeignKey(
+        Layanan,
+        on_delete=models.CASCADE,
+        related_name="galeri",
+    )
+    gambar = models.ImageField(upload_to="layanan/")
+    kredit_gambar = models.CharField(max_length=250, blank=True)
+    keterangan = models.CharField(max_length=250, blank=True)
+    urutan = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["urutan", "id"]
+        verbose_name = "Gambar Galeri Layanan"
+        verbose_name_plural = "Gambar Galeri Layanan"
+
+    def __str__(self):
+        return f"{self.layanan.nama} - Foto {self.urutan}"
+
+
 class BeritaQuerySet(models.QuerySet):
     def published(self):
         return self.filter(

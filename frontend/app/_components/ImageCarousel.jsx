@@ -4,7 +4,10 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-export default function ImageCarousel({ slides = [] }) {
+export default function ImageCarousel({
+  slides = [],
+  ariaLabel = "Galeri foto berita",
+}) {
   const [activeIndex, setActiveIndex] = useState(0);
   const touchStartX = useRef(null);
 
@@ -53,7 +56,7 @@ export default function ImageCarousel({ slides = [] }) {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         aria-roledescription={hasMultiple ? "carousel" : undefined}
-        aria-label={hasMultiple ? "Galeri foto berita" : undefined}
+        aria-label={hasMultiple ? ariaLabel : undefined}
       >
         <div
           className="flex transition-transform duration-500 ease-out"
@@ -71,7 +74,7 @@ export default function ImageCarousel({ slides = [] }) {
                 priority={index === 0}
                 sizes="(max-width: 768px) 100vw, 768px"
                 unoptimized
-                className="object-cover"
+                className={slide.fit || "object-cover"}
               />
             </div>
           ))}
