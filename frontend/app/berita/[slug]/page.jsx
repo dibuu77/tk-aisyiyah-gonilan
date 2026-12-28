@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -129,14 +128,34 @@ async function DetailBeritaContent({ params }) {
           ) : (
             <ul className="mt-4 grid gap-4 sm:grid-cols-3">
               {beritaLainnya.map((item) => (
-                <li key={item.slug} className="rounded-xl border bg-white p-4">
-                  <Link
-                    href={`/berita/${item.slug}`}
-                    className="font-semibold text-[#246b45] hover:underline"
-                  >
-                    {item.judul}
+                <li
+                  key={item.slug}
+                  className="overflow-hidden rounded-xl border bg-white"
+                >
+                  <Link href={`/berita/${item.slug}`} className="block">
+                    {item.gambar_sampul ? (
+                      <img
+                        src={getImageUrl(item.gambar_sampul)}
+                        alt={item.judul}
+                        className="h-36 w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-36 w-full items-center justify-center bg-gray-100 text-sm text-gray-400">
+                        Tidak ada gambar
+                      </div>
+                    )}
                   </Link>
-                  <p className="mt-2 text-sm text-gray-600">{item.ringkasan}</p>
+                  <div className="p-4">
+                    <Link
+                      href={`/berita/${item.slug}`}
+                      className="font-semibold text-[#246b45] hover:underline"
+                    >
+                      {item.judul}
+                    </Link>
+                    <p className="mt-2 line-clamp-2 text-sm text-gray-600">
+                      {item.ringkasan}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
