@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     "corsheaders",
     "drf_spectacular",
     "storages",
+    'cloudinary_storage',
+    'cloudinary',
 
     # Local apps
     "core",
@@ -214,3 +216,14 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
+    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
+    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
+}
+
+if os.getenv("CLOUDINARY_CLOUD_NAME"):
+    STORAGES["default"] = {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    }
