@@ -1,6 +1,19 @@
 import Link from "next/link";
 
+const JENIS_LABELS = {
+  PRM: "PRM",
+  AUM_PENDIDIKAN: "AUM Pendidikan",
+  AUM_KESEHATAN: "AUM Kesehatan",
+  AUM_SOSIAL: "AUM Sosial",
+  AUM_EKONOMI: "AUM Ekonomi",
+  AUM_LAINNYA: "AUM Lainnya",
+};
+
 export default function About({ profil, showLink = true }) {
+  const jenisLabel = profil?.jenis
+    ? JENIS_LABELS[profil.jenis] || profil.jenis
+    : "Menunggu konfirmasi";
+
   return (
     <section id="profil" className="bg-white py-16 md:py-20">
       <div className="mx-auto max-w-7xl px-6">
@@ -31,7 +44,7 @@ export default function About({ profil, showLink = true }) {
                 Jenis organisasi
               </dt>
               <dd className="mt-2 text-base font-bold">
-                {profil?.jenis || "Menunggu konfirmasi"}
+                {jenisLabel}
               </dd>
             </div>
             <div className="card-lift rounded-[24px] border border-[#f4e2b9] bg-[#fff7e5] p-5">

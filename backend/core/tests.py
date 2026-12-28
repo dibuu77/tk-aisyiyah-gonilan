@@ -639,3 +639,51 @@ class ImportSchoolContentCommandTest(APITestCase):
                 slug="outbound-di-kampung-karet-karanganyar"
             ).isi,
         )
+
+    def test_import_memulihkan_file_foto_hilang_di_storage_lokal(self):
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                call_command("seed_data")
+                layanan = Layanan.objects.get(slug="awalussanah")
+                berita = Berita.objects.get(
+                    slug="outbound-di-kampung-karet-karanganyar"
+                )
+                gallery_item = berita.galeri.get(urutan=1)
+                expected_paths = (
+                    layanan.gambar.name,
+                    berita.gambar_sampul.name,
+                    gallery_item.gambar.name,
+                )
+
+                # Simulasi clone baru yang terhubung ke DB bersama tapi media lokal kosong
+                layanan.gambar.storage.delete(layanan.gambar.name)
+                berita.gambar_sampul.storage.delete(berita.gambar_sampul.name)
+                gallery_item.gambar.storage.delete(gallery_item.gambar.name)
+                self.assertFalse(layanan.gambar.storage.exists(layanan.gambar.name))
+                self.assertFalse(
+                    berita.gambar_sampul.storage.exists(berita.gambar_sampul.name)
+                )
+                self.assertFalse(
+                    gallery_item.gambar.storage.exists(gallery_item.gambar.name)
+                )
+
+                call_command("import_school_content")
+
+                layanan.refresh_from_db()
+                berita.refresh_from_db()
+                gallery_item.refresh_from_db()
+                self.assertEqual(
+                    (
+                        layanan.gambar.name,
+                        berita.gambar_sampul.name,
+                        gallery_item.gambar.name,
+                    ),
+                    expected_paths,
+                )
+                self.assertTrue(layanan.gambar.storage.exists(layanan.gambar.name))
+                self.assertTrue(
+                    berita.gambar_sampul.storage.exists(berita.gambar_sampul.name)
+                )
+                self.assertTrue(
+                    gallery_item.gambar.storage.exists(gallery_item.gambar.name)
+                )

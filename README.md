@@ -28,15 +28,15 @@ diberikan untuk proyek ini.
 
 | Data/aset | Sumber | Tanggal diambil | Izin/kredit |
 | --- | --- | --- | --- |
-| Profil, sejarah, visi, misi, kontak, angka | TK Aisyiyah Gonilan melalui kontak WhatsApp | 2026-12-23 | Pihak TK mengonfirmasi 70 siswa aktif dan 8 guru aktif; pengurus pemberi izin: Tri Suprapti, S.Pd.;  |
-| Pengurus, layanan/program, dan berita | Informasi serta bahan dari TK Aisyiyah Gonilan melalui WhatsApp | 2026-12-23 s.d. 2026-12-25  |
-| Alamat dan jam layanan | Google Maps TK Aisyiyah Gonilan | 2026-12-23 | 
-| Foto pengurus, kegiatan, dan layanan | 2026-12-23 |
-| Logo TK Aisyiyah Gonilan yang ditampilkan di situs | 2026-12-25 | 
-| Logo Muhammadiyah | [Wikimedia Commons — File:Muhammadiyah.svg](https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg) | 2026-12-25 | K. H. Siradj Dahlan, vektor oleh Hibensis, lisensi CC BY-SA 4.0  |
+| Profil, sejarah, visi, misi, tujuan, kontak, angka | TK Aisyiyah Gonilan melalui kontak WhatsApp | 2026-12-23 | Pihak TK mengonfirmasi 70 siswa aktif dan 8 guru aktif; pengurus pemberi izin: Tri Suprapti, S.Pd. |
+| Pengurus, layanan/program, dan berita | Informasi serta bahan dari TK Aisyiyah Gonilan melalui WhatsApp | 2026-12-23 s.d. 2026-12-25 | Digunakan atas izin pihak TK; lembar izin bertanda tangan dikumpulkan lewat Google Classroom |
+| Alamat dan jam layanan | Google Maps TK Aisyiyah Gonilan | 2026-12-23 | Informasi publik Google Maps |
+| Foto pengurus, kegiatan, dan layanan | Dokumentasi yang diberikan TK Aisyiyah Gonilan | 2026-12-23 | Digunakan atas izin pihak TK; wajib didukung izin tertulis (termasuk untuk foto kegiatan siswa) |
+| Logo TK Aisyiyah Gonilan yang ditampilkan di situs | Aset logo dari TK Aisyiyah Gonilan | 2026-12-25 | Digunakan atas izin pengurus |
+| Logo Muhammadiyah | [Wikimedia Commons — File:Muhammadiyah.svg](https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg) | 2026-12-25 | K. H. Siradj Dahlan, vektor oleh Hibensis, lisensi CC BY-SA 4.0 |
 | Situs PP Muhammadiyah | Situs resmi Muhammadiyah — <https://muhammadiyah.or.id/> | — | Tautan organisasi tingkat pusat; bukan tautan khusus PRA Gonilan |
-| Instagram, YouTube, dan Google Maps | Profil Instagram TK Aisyiyah Gonilan dan Google Maps | 2026-12-23 | 
-| Tautan resmi organisasi induk langsung | Belum diberikan atau dikonfirmasi pihak TK | 
+| Instagram, YouTube, dan Google Maps | Profil Instagram TK Aisyiyah Gonilan dan Google Maps | 2026-12-23 | Tautan publik resmi |
+| Tautan resmi organisasi induk langsung | Belum diberikan atau dikonfirmasi pihak TK | — | Belum tersedia |
 
 ## Kontribusi dan penggunaan ulang
 

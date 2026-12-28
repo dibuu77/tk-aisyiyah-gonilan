@@ -377,8 +377,7 @@ class Command(BaseCommand):
                     "urutan": data["urutan"],
                 },
             )
-            if not obj.foto:
-                self._attach_image(obj, "foto", data["foto"])
+            self._ensure_image(obj, "foto", data["foto"])
 
         for data in services:
             obj, _ = Layanan.objects.update_or_create(
@@ -390,8 +389,8 @@ class Command(BaseCommand):
                     "urutan": data["urutan"],
                 },
             )
-            if data.get("gambar") and not obj.gambar:
-                self._attach_image(obj, "gambar", data["gambar"])
+            if data.get("gambar"):
+                self._ensure_image(obj, "gambar", data["gambar"])
 
         for data in news:
             obj, created = Berita.objects.get_or_create(
@@ -409,10 +408,10 @@ class Command(BaseCommand):
                 obj.ringkasan = data["ringkasan"]
                 obj.isi = data["isi"]
                 obj.save(update_fields=("judul", "ringkasan", "isi", "updated_at"))
-            if not obj.gambar_sampul:
-                self._attach_image(obj, "gambar_sampul", data["gambar"])
+            self._ensure_image(obj, "gambar_sampul", data["gambar"])
             for slide in data.get("galeri", ()):
-                if not obj.galeri.filter(urutan=slide["urutan"]).exists():
+                gallery_item = obj.galeri.filter(urutan=slide["urutan"]).first()
+                if gallery_item is None:
                     gallery_item = BeritaGambar(
                         berita=obj,
                         kredit_gambar=slide["kredit_gambar"],
@@ -420,6 +419,8 @@ class Command(BaseCommand):
                         urutan=slide["urutan"],
                     )
                     self._attach_image(gallery_item, "gambar", slide["gambar"])
+                else:
+                    self._ensure_image(gallery_item, "gambar", slide["gambar"])
 
         jakarta = ZoneInfo("Asia/Jakarta")
         agendas = (
@@ -451,6 +452,22 @@ class Command(BaseCommand):
                 "Profil, tautan, pengurus, layanan, berita, dan agenda berhasil diimpor."
             )
         )
+
+    def _ensure_image(self, instance, field_name, filename):
+        field = getattr(instance, field_name)
+        if not field:
+            self._attach_image(instance, field_name, filename)
+            return
+
+        if field.storage.exists(field.name):
+            return
+
+        image_path = CONTENT_ROOT / filename
+        if not image_path.is_file():
+            raise CommandError(f"File foto tidak ditemukan: {image_path}")
+
+        with image_path.open("rb") as image_file:
+            field.storage.save(field.name, ContentFile(image_file.read()))
 
     def _attach_image(self, instance, field_name, filename):
         image_path = CONTENT_ROOT / filename
