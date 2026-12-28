@@ -1,3 +1,6 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
@@ -418,9 +421,34 @@ class Command(BaseCommand):
                     )
                     self._attach_image(gallery_item, "gambar", slide["gambar"])
 
+        jakarta = ZoneInfo("Asia/Jakarta")
+        agendas = (
+            {
+                "nama_kegiatan": "Lomba memperingati isra' mi'raj",
+                "waktu_mulai": datetime(2027, 1, 8, 8, 0, tzinfo=jakarta),
+                "tempat": "TK Aisyiyah Gonilan",
+                "keterangan": "lomba untuk memperingati isra' mi'raj",
+            },
+            {
+                "nama_kegiatan": "outbound new Rivermoon",
+                "waktu_mulai": datetime(2026, 11, 26, 8, 0, tzinfo=jakarta),
+                "tempat": "new Rivermoon",
+                "keterangan": "kegiatan outbound new Rivermoon",
+            },
+        )
+        for data in agendas:
+            Agenda.objects.update_or_create(
+                nama_kegiatan=data["nama_kegiatan"],
+                defaults={
+                    "waktu_mulai": data["waktu_mulai"],
+                    "tempat": data["tempat"],
+                    "keterangan": data["keterangan"],
+                },
+            )
+
         self.stdout.write(
             self.style.SUCCESS(
-                "Profil, tautan, pengurus, layanan, dan berita berhasil diimpor."
+                "Profil, tautan, pengurus, layanan, berita, dan agenda berhasil diimpor."
             )
         )
 

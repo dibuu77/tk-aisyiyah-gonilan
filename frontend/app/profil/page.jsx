@@ -64,10 +64,7 @@ export const metadata = {
 async function ProfilContent() {
   await connection();
 
-  const [profilData, pengurusData] = await Promise.all([
-    getData("/api/profil/"),
-    getData("/api/pengurus/"),
-  ]);
+  const profilData = await getData("/api/profil/");
 
   // Mengambil objek profil
   const dataProfil = Array.isArray(profilData)
@@ -76,10 +73,6 @@ async function ProfilContent() {
       ? profilData.results[0]
       : profilData;
 
-  // Mengambil daftar pengurus
-  const pengurus = Array.isArray(pengurusData)
-    ? pengurusData
-    : pengurusData?.results || [];
   const misi = (dataProfil?.misi || "")
     .split(/\r?\n/)
     .map((item) => item.trim())
@@ -106,6 +99,72 @@ async function ProfilContent() {
         </p>
       </section>
 
+      {/* INFORMASI SEKOLAH */}
+      <section className="mx-auto max-w-7xl px-6 py-16 md:py-20">
+        <SectionTitle>Tentang Sekolah</SectionTitle>
+
+        {dataProfil ? (
+          <div className="grid items-center gap-10 md:grid-cols-2">
+            <div className="relative h-[350px] overflow-hidden rounded-2xl shadow-lg">
+              <Image
+                src={
+                  dataProfil.gambar_utama && dataProfil.kredit_gambar
+                    ? getImageUrl(dataProfil.gambar_utama)
+                    : "/images/hero.jpeg"
+                }
+                alt={dataProfil.nama || "Foto sekolah"}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                unoptimized
+                className="object-cover"
+              />
+            </div>
+
+            <div>
+              <h2 className="text-2xl font-bold text-[#246b45]">
+                Informasi & Kontak
+              </h2>
+
+              {dataProfil.tagline && (
+                <p className="mt-2 font-medium text-gray-500">
+                  {dataProfil.tagline}
+                </p>
+              )}
+
+              {dataProfil.gambar_utama && dataProfil.kredit_gambar && (
+                <ImageCredit credit={dataProfil.kredit_gambar} />
+              )}
+
+              <div className="mt-6 space-y-3 text-gray-700">
+                <p>
+                  <strong>Alamat:</strong>{" "}
+                  {dataProfil.alamat || "Menunggu konfirmasi"}
+                </p>
+
+                <p>
+                  <strong>Jam layanan:</strong>{" "}
+                  {dataProfil.jam_layanan || "Menunggu konfirmasi"}
+                </p>
+
+                <p>
+                  <strong>Telepon resmi:</strong>{" "}
+                  {dataProfil.telepon || "Menunggu konfirmasi"}
+                </p>
+
+                <p>
+                  <strong>Email resmi:</strong>{" "}
+                  {dataProfil.email || "Menunggu konfirmasi"}
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <p role="alert" className="text-red-700">
+            Informasi sekolah belum dapat dimuat.
+          </p>
+        )}
+      </section>
+
       <About profil={dataProfil} showLink={false} />
       <SchoolStats
         profil={dataProfil}
@@ -113,72 +172,6 @@ async function ProfilContent() {
       />
 
       <div className="mx-auto max-w-7xl space-y-20 px-6 py-16 md:py-24">
-        {/* INFORMASI SEKOLAH */}
-        <section>
-          <SectionTitle>Tentang Sekolah</SectionTitle>
-
-          {dataProfil ? (
-            <div className="grid items-center gap-10 md:grid-cols-2">
-              <div className="relative h-[350px] overflow-hidden rounded-2xl shadow-lg">
-                <Image
-                  src={
-                    dataProfil.gambar_utama && dataProfil.kredit_gambar
-                      ? getImageUrl(dataProfil.gambar_utama)
-                      : "/images/hero.jpeg"
-                  }
-                  alt={dataProfil.nama || "Foto sekolah"}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  unoptimized
-                  className="object-cover"
-                />
-              </div>
-
-              <div>
-                <h2 className="text-2xl font-bold text-[#246b45]">
-                  Informasi & Kontak
-                </h2>
-
-                {dataProfil.tagline && (
-                  <p className="mt-2 font-medium text-gray-500">
-                    {dataProfil.tagline}
-                  </p>
-                )}
-
-                {dataProfil.gambar_utama && dataProfil.kredit_gambar && (
-                  <ImageCredit credit={dataProfil.kredit_gambar} />
-                )}
-
-                <div className="mt-6 space-y-3 text-gray-700">
-                  <p>
-                    <strong>Alamat:</strong>{" "}
-                    {dataProfil.alamat || "Menunggu konfirmasi"}
-                  </p>
-
-                  <p>
-                    <strong>Jam layanan:</strong>{" "}
-                    {dataProfil.jam_layanan || "Menunggu konfirmasi"}
-                  </p>
-
-                  <p>
-                    <strong>Telepon resmi:</strong>{" "}
-                    {dataProfil.telepon || "Menunggu konfirmasi"}
-                  </p>
-
-                  <p>
-                    <strong>Email resmi:</strong>{" "}
-                    {dataProfil.email || "Menunggu konfirmasi"}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <p role="alert" className="text-red-700">
-              Informasi sekolah belum dapat dimuat.
-            </p>
-          )}
-        </section>
-
         {/* SEJARAH */}
         <section>
           <SectionTitle>Sejarah Sekolah</SectionTitle>
@@ -246,55 +239,6 @@ async function ProfilContent() {
               <p className="text-gray-700">Tujuan menunggu konfirmasi.</p>
             )}
           </div>
-        </section>
-
-        {/* PENGURUS */}
-        <section>
-          <div className="mb-10 text-center">
-            <SectionTitle>Pengurus Sekolah</SectionTitle>
-
-            <p className="text-gray-500">
-              Mengenal tenaga pengelola dan pengurus sekolah.
-            </p>
-          </div>
-
-          {pengurus.length === 0 ? (
-            <p className="text-center text-gray-500">
-              Data pengurus belum tersedia.
-            </p>
-          ) : (
-            <div className="grid gap-7 sm:grid-cols-2 md:grid-cols-3">
-              {pengurus.map((item) => (
-                <article
-                  key={item.id}
-                  className="card-lift overflow-hidden rounded-[26px] bg-white text-center shadow-sm"
-                >
-                  {item.foto && item.kredit_gambar && (
-                    <div className="relative aspect-[2/3] w-full bg-gray-50">
-                      <Image
-                        src={getImageUrl(item.foto)}
-                        alt={item.nama || "Foto pengurus"}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        unoptimized
-                        className="object-contain"
-                      />
-                    </div>
-                  )}
-                  <div className="p-6">
-                    <h3 className="text-lg font-bold text-gray-800">
-                      {item.nama}
-                    </h3>
-
-                    <p className="mt-2 text-[#246b45]">
-                      {item.jabatan}
-                    </p>
-
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
         </section>
       </div>
     </main>

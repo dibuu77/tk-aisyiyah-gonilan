@@ -46,7 +46,7 @@ export default async function Footer() {
             <div className="mb-4 flex items-center gap-3">
               <span className="grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-white p-0.5 shadow-md">
                 <Image
-                  src="/images/logo-tk-aisyiyah-gonilan-baru.jpg"
+                  src="/images/logo-tk-aisyiyah-gonilan.jpg"
                   alt="Logo TK Aisyiyah Gonilan"
                   width={52}
                   height={52}

@@ -401,7 +401,7 @@ class SeedDataCommandTest(APITestCase):
                 self.assertEqual(Layanan.objects.count(), 4)
                 self.assertEqual(Berita.objects.count(), 3)
                 self.assertEqual(Pengurus.objects.count(), 2)
-                self.assertEqual(Agenda.objects.count(), 0)
+                self.assertEqual(Agenda.objects.count(), 2)
                 self.assertEqual(TautanTerkait.objects.count(), 4)
 
                 profile = Profil.objects.get()
@@ -468,10 +468,12 @@ class ImportSchoolContentCommandTest(APITestCase):
             with override_settings(MEDIA_ROOT=media_root):
                 call_command("import_school_content")
 
-        self.assertEqual(
-            list(Agenda.objects.values_list("id", flat=True)),
-            [verified_agenda.id],
+        self.assertFalse(
+            Agenda.objects.filter(
+                nama_kegiatan__startswith="Contoh agenda"
+            ).exists()
         )
+        self.assertTrue(Agenda.objects.filter(id=verified_agenda.id).exists())
 
     def test_import_konten_menyimpan_foto_dan_aman_diulang(self):
         with TemporaryDirectory() as media_root:
@@ -503,7 +505,15 @@ class ImportSchoolContentCommandTest(APITestCase):
         self.assertEqual(Berita.objects.count(), 3)
         outbound = Berita.objects.get(slug="outbound-di-kampung-karet-karanganyar")
         self.assertEqual(outbound.galeri.count(), 1)
-        self.assertEqual(Agenda.objects.count(), 0)
+        self.assertEqual(Agenda.objects.count(), 2)
+        self.assertTrue(
+            Agenda.objects.filter(
+                nama_kegiatan="Lomba memperingati isra' mi'raj"
+            ).exists()
+        )
+        self.assertTrue(
+            Agenda.objects.filter(nama_kegiatan="outbound new Rivermoon").exists()
+        )
         profile = Profil.objects.get()
         self.assertEqual(profile.nama, "TK Aisyiyah Gonilan")
         self.assertEqual(profile.nama_singkat, "")

@@ -2,7 +2,7 @@
 
 Website tugas kuliah dengan Django REST Framework sebagai API dan Next.js
 sebagai frontend. Konten sekolah dikumpulkan dari informasi dan aset yang
-diberikan untuk proyek ini. Jadwal agenda terverifikasi belum tersedia.
+diberikan untuk proyek ini.
 
 ## Status data dan publikasi
 
@@ -105,8 +105,7 @@ Perlu Docker Desktop dan Docker Compose.
    menimpanya. Untuk memperbarui konten impor pada database yang sudah diisi,
    jalankan `docker compose exec api uv run python manage.py import_school_content`.
    Perintah impor dapat dijalankan ulang untuk menyelaraskan data yang
-   dikelolanya. Karena belum ada jadwal agenda yang dikonfirmasi, database
-   seed tidak membuat agenda; halaman menampilkan status agenda belum tersedia.
+   dikelolanya, termasuk agenda yang sudah dicatat.
 
    Buat akun staf untuk uji dashboard dengan
    `docker compose exec api uv run python manage.py createsuperuser`.
@@ -136,9 +135,7 @@ Database `db_demo.sqlite3` terpisah dari `db.sqlite3` dan diabaikan Git.
 `seed_data` mengisi database kosong dengan konten dan foto yang dikumpulkan.
 Perintah ini berhenti jika database sudah berisi konten. Untuk memperbarui
 konten impor yang sudah ada, jalankan `uv run python manage.py import_school_content`;
-perintah impor dapat dijalankan ulang. Belum ada agenda terverifikasi, sehingga
-beranda menampilkan keterangan bahwa agenda belum tersedia sampai sekolah
-memberikan jadwal resmi.
+perintah impor dapat dijalankan ulang.
 
 ### Frontend
 

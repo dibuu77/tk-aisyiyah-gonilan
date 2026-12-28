@@ -38,7 +38,7 @@ export default function Navbar() {
           <Link href="/" className="group flex shrink-0 items-center gap-3">
             <div className="relative h-[52px] w-[52px] overflow-hidden rounded-full bg-white ring-1 ring-[#dcebd9] transition-transform group-hover:rotate-[-4deg] sm:h-[58px] sm:w-[58px]">
               <Image
-                src="/images/logo-tk-aisyiyah-gonilan-baru.jpg"
+                src="/images/logo-tk-aisyiyah-gonilan.jpg"
                 alt="Logo TK Aisyiyah Gonilan"
                 fill
                 priority
