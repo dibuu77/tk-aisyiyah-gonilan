@@ -10,7 +10,10 @@ diberikan untuk proyek ini.
 - Izin penggunaan logo/foto dan data yang belum dipublikasikan perlu didukung
   bukti tertulis. Lembar izin bertanda tangan dikumpulkan lewat Google
   Classroom, bukan diunggah ke repository.
-- Deployment publik, domain, serta media permanen belum disiapkan.
+- Deployment publik sudah aktif di <https://www.dibu.biz.id/> (API:
+  <https://api.dibu.biz.id/>, Swagger: <https://api.dibu.biz.id/api/docs/>)
+  dengan PostgreSQL Neon dan penyimpanan media Cloudinary. Lengkapi rincian
+  registrar/DNS dan platform hosting pada bagian di bawah sebelum pengumpulan.
 
 ## Identitas tugas
 
@@ -66,9 +69,10 @@ flowchart LR
   Backend --> Media[Media lokal / object storage produksi]
 ```
 
-Platform, domain, DNS, PostgreSQL produksi, dan object storage belum dipilih.
-Pilih dan catat setelah fitur serta data siap, tetapi sisakan waktu untuk
-deploy, konfigurasi DNS/HTTPS, dan pengujian sebelum tenggat.
+Platform hosting frontend/backend: *isi nama platform & alasannya sebelum
+pengumpulan*. Database produksi menggunakan Neon (PostgreSQL) dan media
+permanen menggunakan Cloudinary. Domain aktif: `www.dibu.biz.id` (frontend) dan
+`api.dibu.biz.id` (API).
 
 ## Teknologi
 
@@ -195,15 +199,24 @@ Buka <http://localhost:3000>. File `.env.local` tidak boleh dimasukkan ke Git.
 
 
 
-### Informasi domain dan DNS (isi setelah deploy)
+### URL produksi dan domain
 
-- Registrar: *Belum didaftarkan*
-- Nama domain: *Belum didaftarkan*
+- Frontend: <https://www.dibu.biz.id/>
+- API: <https://api.dibu.biz.id/>
+- Swagger UI: <https://api.dibu.biz.id/api/docs/>
+- Database produksi: Neon (PostgreSQL)
+- Media permanen: Cloudinary
+- Registrar: *Isi nama registrar Anda*
+- Nama domain: `dibu.biz.id`
 
 | Tipe | Name / Host | Value / Target | Keterangan |
 | --- | --- | --- | --- |
-| CNAME | *Belum diisi* | *Belum diisi* | Subdomain frontend |
-| CNAME | *Opsional* | *Opsional* | Subdomain API (bonus) |
+| CNAME | `www` | *Isi target DNS dari platform frontend* | Subdomain frontend (`https://www.dibu.biz.id/`) |
+| CNAME | `api` | *Isi target DNS dari platform backend* | Subdomain API (`https://api.dibu.biz.id/`) |
+
+Pastikan `CORS_ALLOWED_ORIGINS` pada environment variable backend memuat
+`https://www.dibu.biz.id` (dan `https://dibu.biz.id` jika dipakai), serta
+`http://localhost:3000,http://127.0.0.1:3000` untuk pengembangan lokal.
 
 Video perlu memperlihatkan halaman publik/responsif, Swagger, login dashboard,
 tambah berita bergambar, validasi/kirim pesan, Docker dari clone bersih, serta

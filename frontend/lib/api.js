@@ -1,7 +1,7 @@
 export function getApiBaseUrl() {
   return (
-    process.env.API_INTERNAL_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.API_INTERNAL_URL?.trim() ||
+    process.env.NEXT_PUBLIC_API_URL?.trim() ||
     ""
   ).replace(/\/$/, "");
 }

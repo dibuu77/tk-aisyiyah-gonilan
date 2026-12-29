@@ -64,7 +64,10 @@ export const metadata = {
 async function ProfilContent() {
   await connection();
 
-  const profilData = await getData("/api/profil/");
+  const [profilData, pengurusData] = await Promise.all([
+    getData("/api/profil/"),
+    getData("/api/pengurus/"),
+  ]);
 
   // Mengambil objek profil
   const dataProfil = Array.isArray(profilData)
@@ -72,6 +75,12 @@ async function ProfilContent() {
     : profilData?.results
       ? profilData.results[0]
       : profilData;
+
+  const pengurusList = Array.isArray(pengurusData)
+    ? pengurusData
+    : Array.isArray(pengurusData?.results)
+      ? pengurusData.results
+      : null;
 
   const misi = (dataProfil?.misi || "")
     .split(/\r?\n/)
@@ -239,6 +248,67 @@ async function ProfilContent() {
               <p className="text-gray-700">Tujuan menunggu konfirmasi.</p>
             )}
           </div>
+        </section>
+
+        {/* PENGURUS */}
+        <section aria-labelledby="pengurus-profil-heading">
+          <SectionTitle>
+            <span id="pengurus-profil-heading">Pengurus Sekolah</span>
+          </SectionTitle>
+
+          {pengurusList === null ? (
+            <p role="alert" className="text-red-700">
+              Data pengurus belum dapat dimuat.
+            </p>
+          ) : pengurusList.length === 0 ? (
+            <p className="rounded-2xl bg-white p-8 text-center text-gray-500 shadow-sm">
+              Data pengurus belum tersedia.
+            </p>
+          ) : (
+            <div className="flex flex-wrap justify-center gap-8">
+              {pengurusList.map((item) => (
+                <article
+                  key={item.id}
+                  className="card-lift w-full max-w-[320px] overflow-hidden rounded-[26px] border border-gray-100 bg-white shadow-sm"
+                >
+                  <div className="flex justify-center px-6 pt-8 pb-4">
+                    <div className="relative aspect-[2/3] w-full max-w-[200px] overflow-hidden rounded-2xl border border-gray-100 bg-gray-50 shadow-md">
+                      {item.foto && item.kredit_gambar ? (
+                        <Image
+                          src={getImageUrl(item.foto)}
+                          alt={item.nama || "Foto pengurus"}
+                          fill
+                          sizes="200px"
+                          unoptimized
+                          className="object-contain"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-gray-100">
+                          <span className="text-6xl font-bold text-[#246b45]">
+                            {item.nama?.charAt(0)?.toUpperCase() || "?"}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="px-6 py-6 text-center">
+                    <h3 className="text-lg font-bold text-gray-800">
+                      {item.nama}
+                    </h3>
+                    <div className="mx-auto my-3 h-1 w-10 rounded-full bg-[#246b45]" />
+                    <p className="font-semibold text-[#246b45]">
+                      {item.jabatan}
+                    </p>
+                    {item.periode && (
+                      <p className="mt-2 text-sm text-gray-500">
+                        Periode: {item.periode}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </main>

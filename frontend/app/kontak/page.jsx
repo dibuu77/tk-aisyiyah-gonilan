@@ -1,130 +1,95 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 
-"use client";
+import { getApiBaseUrl } from "../../lib/api";
+import KontakForm from "./KontakForm";
 
-import { useEffect, useState } from "react";
+async function loadContactInfo() {
+  const apiUrl = getApiBaseUrl();
+  if (!apiUrl) {
+    return {
+      contactInfo: null,
+      mapsUrl: "",
+      contactError: "Alamat API belum dikonfigurasi.",
+    };
+  }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  try {
+    const [profilResponse, tautanResponse] = await Promise.all([
+      fetch(`${apiUrl}/api/profil/`, { cache: "no-store" }),
+      fetch(`${apiUrl}/api/tautan/`, { cache: "no-store" }).catch(() => null),
+    ]);
 
-const INITIAL_FORM = {
-  nama: "",
-  email: "",
-  subjek: "",
-  pesan: "",
-};
+    let mapsUrl = "";
+    if (tautanResponse?.ok) {
+      try {
+        const tautanData = await tautanResponse.json();
+        const links = Array.isArray(tautanData)
+          ? tautanData
+          : Array.isArray(tautanData?.results)
+            ? tautanData.results
+            : [];
+        const mapsLink = links.find(
+          (item) =>
+            typeof item?.url === "string" &&
+            (item.url.includes("google.com/maps") ||
+              item.url.includes("maps.app.goo.gl"))
+        );
+        if (mapsLink) mapsUrl = mapsLink.url;
+      } catch {
+        mapsUrl = "";
+      }
+    }
+
+    if (profilResponse.status === 404) {
+      return {
+        contactInfo: null,
+        mapsUrl,
+        contactError: "Data kontak sekolah belum tersedia.",
+      };
+    }
+
+    if (!profilResponse.ok) {
+      throw new Error(`Gagal memuat kontak (${profilResponse.status}).`);
+    }
+
+    const result = await profilResponse.json();
+    const payload = result?.status === "success" ? result.data : result;
+    const contactInfo = Array.isArray(payload)
+      ? payload[0]
+      : payload?.results
+        ? payload.results[0]
+        : payload;
+
+    return {
+      contactInfo: contactInfo || null,
+      mapsUrl,
+      contactError: contactInfo ? "" : "Data kontak sekolah belum tersedia.",
+    };
+  } catch (error) {
+    console.error("Kontak sekolah gagal dimuat:", error);
+    return {
+      contactInfo: null,
+      mapsUrl: "",
+      contactError: "Kontak resmi belum dapat dimuat.",
+    };
+  }
+}
+
+async function KontakContent() {
+  await connection();
+  const { contactInfo, mapsUrl, contactError } = await loadContactInfo();
+
+  return (
+    <KontakForm
+      contactInfo={contactInfo}
+      mapsUrl={mapsUrl}
+      contactError={contactError}
+    />
+  );
+}
 
 export default function KontakPage() {
-  const [form, setForm] = useState(INITIAL_FORM);
-  const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [contactInfo, setContactInfo] = useState(null);
-  const [contactError, setContactError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadContactInfo() {
-      if (!API_URL) {
-        setContactError("Alamat API belum dikonfigurasi.");
-        return;
-      }
-
-      try {
-        const response = await fetch(`${API_URL}/api/profil/`, {
-          cache: "no-store",
-        });
-        if (!response.ok) {
-          throw new Error(`Gagal memuat kontak (${response.status}).`);
-        }
-        const result = await response.json();
-        if (active) setContactInfo(result);
-      } catch (error) {
-        console.error("Kontak sekolah gagal dimuat:", error);
-        if (active) setContactError("Kontak resmi belum dapat dimuat.");
-      }
-    }
-
-    void loadContactInfo();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  function handleChange(e) {
-    const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-
-    setErrors((prev) => ({
-      ...prev,
-      [name]: "",
-    }));
-
-    setMessage("");
-  }
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-
-    setLoading(true);
-    setErrors({});
-    setMessage("");
-
-    try {
-      if (!API_URL) {
-        setMessage("Alamat API belum dikonfigurasi.");
-        return;
-      }
-
-      const response = await fetch(`${API_URL}/api/pesan/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(form),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        const validationErrors =
-          result.errors || result.data || result;
-
-        const fieldErrors = {};
-
-        ["nama", "email", "subjek", "pesan"].forEach((field) => {
-          if (validationErrors[field]) {
-            fieldErrors[field] = Array.isArray(validationErrors[field])
-              ? validationErrors[field][0]
-              : validationErrors[field];
-          }
-        });
-
-        setErrors(fieldErrors);
-
-        if (Object.keys(fieldErrors).length === 0) {
-          setMessage(result.message || "Pesan gagal dikirim.");
-        }
-
-        return;
-      }
-
-      setForm(INITIAL_FORM);
-      setMessage(
-        result.message ||
-          "Pesan berhasil dikirim. Terima kasih telah menghubungi kami!"
-      );
-    } catch (error) {
-      console.error("Gagal mengirim pesan:", error);
-      setMessage("Terjadi kesalahan koneksi. Silakan coba kembali.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
     <main className="flex-1 bg-[#fffdf7]">
       {/* HERO */}
@@ -143,155 +108,17 @@ export default function KontakPage() {
         </p>
       </section>
 
-      {/* FORM */}
-      <section className="mx-auto max-w-3xl px-6 py-16 md:py-20">
-        <div className="card-lift rounded-[28px] border border-gray-100 bg-white p-7 shadow-sm md:p-10">
-          <section aria-labelledby="official-contact-heading" className="mb-8">
-            <h2 id="official-contact-heading" className="text-xl font-bold text-gray-800">
-              Kontak resmi
-            </h2>
-            {contactError ? (
-              <p role="alert" className="mt-3 text-sm text-red-700">
-                {contactError}
-              </p>
-            ) : (
-              <dl className="mt-3 space-y-2 text-sm text-gray-600">
-                <div>
-                  <dt className="inline font-semibold">Alamat: </dt>
-                  <dd className="inline">
-                    {contactInfo?.alamat || "Menunggu konfirmasi pihak sekolah."}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="inline font-semibold">Jam layanan: </dt>
-                  <dd className="inline">
-                    {contactInfo?.jam_layanan || "Menunggu konfirmasi."}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="inline font-semibold">Telepon: </dt>
-                  <dd className="inline">
-                    {contactInfo?.telepon || "Kontak resmi menunggu konfirmasi."}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="inline font-semibold">Email: </dt>
-                  <dd className="inline">
-                    {contactInfo?.email || "Kontak resmi menunggu konfirmasi."}
-                  </dd>
-                </div>
-              </dl>
-            )}
+      <Suspense
+        fallback={
+          <section className="mx-auto max-w-3xl px-6 py-16 md:py-20">
+            <div className="rounded-[28px] border border-gray-100 bg-white p-7 text-sm text-gray-500 shadow-sm md:p-10">
+              Memuat informasi kontak...
+            </div>
           </section>
-
-          <h2 className="text-2xl font-bold text-gray-800">
-            Kirim Pesan
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-500">
-            Isi formulir berikut untuk menghubungi TK Aisyiyah Gonilan.
-          </p>
-
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            <div>
-              <label htmlFor="nama" className="mb-2 block text-sm font-semibold text-gray-700">
-                Nama Lengkap
-              </label>
-              <input
-                id="nama"
-                name="nama"
-                type="text"
-                value={form.nama}
-                onChange={handleChange}
-                required
-                placeholder="Masukkan nama lengkap"
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-[#246b45] focus:ring-2 focus:ring-green-100"
-              />
-              {errors.nama && (
-                <p className="mt-1 text-sm text-red-600">{errors.nama}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-semibold text-gray-700">
-                Email
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={handleChange}
-                required
-                placeholder="nama@email.com"
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-[#246b45] focus:ring-2 focus:ring-green-100"
-              />
-              {errors.email && (
-                <p className="mt-1 text-sm text-red-600">{errors.email}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="subjek" className="mb-2 block text-sm font-semibold text-gray-700">
-                Subjek
-              </label>
-              <input
-                id="subjek"
-                name="subjek"
-                type="text"
-                value={form.subjek}
-                onChange={handleChange}
-                required
-                placeholder="Subjek pesan"
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-[#246b45] focus:ring-2 focus:ring-green-100"
-              />
-              {errors.subjek && (
-                <p className="mt-1 text-sm text-red-600">{errors.subjek}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="pesan" className="mb-2 block text-sm font-semibold text-gray-700">
-                Isi Pesan
-              </label>
-              <textarea
-                id="pesan"
-                name="pesan"
-                value={form.pesan}
-                onChange={handleChange}
-                required
-                rows={6}
-                placeholder="Tuliskan pesan Anda..."
-                className="w-full resize-y rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-[#246b45] focus:ring-2 focus:ring-green-100"
-              />
-              {errors.pesan && (
-                <p className="mt-1 text-sm text-red-600">{errors.pesan}</p>
-              )}
-            </div>
-
-            {message && (
-              <div
-                role="status"
-                className={`rounded-xl p-4 text-sm ${
-                  message.toLowerCase().includes("berhasil")
-                    ? "bg-green-50 text-green-700"
-                    : "bg-red-50 text-red-700"
-                }`}
-              >
-                {message}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-[#246b45] px-6 py-3.5 font-semibold text-white transition hover:bg-[#194f32] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "Mengirim Pesan..." : "Kirim Pesan →"}
-            </button>
-          </form>
-        </div>
-      </section>
+        }
+      >
+        <KontakContent />
+      </Suspense>
     </main>
   );
 }
